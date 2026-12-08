@@ -1,12 +1,141 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonbitstack/CHANGE-ME"
+package "moonbitstack/mooncsv"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonvar/slice",
+}
 
 // Values
-pub fn greet(StringView) -> String
+pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect) -> String raise Refused
+
+pub fn parse_bytes(BytesView, dialect? : Dialect) -> (ByteRecord?, Array[ByteRecord]) raise Refused
+
+pub fn parse_string(StringView, dialect? : Dialect) -> (StringRecord?, Array[StringRecord]) raise Refused
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  UnterminatedQuote(line~ : Int32, col~ : Int32)
+  BareQuote(line~ : Int32, col~ : Int32)
+  ArityMismatch(line~ : Int32, expected~ : Int32, got~ : Int32)
+  InvalidUtf8(line~ : Int32, field~ : Int32)
+  InvalidDialect(String)
+  Exceeded(kind~ : String, limit~ : Int32, got~ : Int32)
+}
+pub impl Show for Refused
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct ByteRecord {
+  // private fields
+}
+pub fn ByteRecord::empty(line? : Int32) -> Self
+pub fn ByteRecord::from_fields(ArrayView[BytesView], line? : Int32) -> Self
+pub fn ByteRecord::get(Self, Int32) -> BytesView?
+pub fn ByteRecord::is_empty(Self) -> Bool
+pub fn ByteRecord::length(Self) -> Int32
+pub fn ByteRecord::line(Self) -> Int32
+pub fn ByteRecord::to_array(Self) -> Array[Bytes]
+pub fn ByteRecord::to_string_record(Self) -> StringRecord raise Refused
+pub impl Show for ByteRecord
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Dialect {
+  delimiter : Byte
+  quote : Byte
+  escape : Byte?
+  double_quote : Bool
+  comment : Byte?
+  trim_whitespace : Bool
+  flexible_arity : Bool
+  has_header : Bool
+  quote_style : QuoteStyle
+  terminator : Terminator
+  max_field_bytes : Int32
+  max_record_bytes : Int32
+  max_fields : Int32
+}
+pub fn Dialect::csv() -> Self
+pub fn Dialect::excel() -> Self
+pub fn Dialect::merge(Self, DialectPatch, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self]) -> Self raise Refused
+pub fn Dialect::tsv() -> Self
+pub fn Dialect::unix() -> Self
+pub fn Dialect::validate(Self) -> Unit raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DialectPatch {
+  delimiter : Byte?
+  quote : Byte?
+  escape : Byte??
+  double_quote : Bool?
+  comment : Byte??
+  trim_whitespace : Bool?
+  flexible_arity : Bool?
+  has_header : Bool?
+  quote_style : QuoteStyle?
+  terminator : Terminator?
+  max_field_bytes : Int32?
+  max_record_bytes : Int32?
+  max_fields : Int32?
+}
+pub fn DialectPatch::empty() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum QuoteStyle {
+  Necessary
+  Always
+  NonNumeric
+  Never
+}
+pub impl Show for QuoteStyle
+
+pub struct SourceReader {
+  // private fields
+}
+pub fn SourceReader::from_source(&@slice.ByteSource, dialect? : Dialect, chunk_size? : Int32) -> Self raise Refused
+pub fn SourceReader::headers(Self) -> StringRecord? raise Refused
+pub fn SourceReader::next_byte_record(Self) -> ByteRecord? raise Refused
+pub fn SourceReader::next_record(Self) -> StringRecord? raise Refused
+
+pub struct StreamReader {
+  // private fields
+}
+pub fn StreamReader::finish(Self) -> ByteRecord? raise Refused
+pub fn StreamReader::headers(Self) -> ByteRecord?
+pub fn StreamReader::line(Self) -> Int32
+pub fn StreamReader::new(dialect? : Dialect) -> Self raise Refused
+pub fn StreamReader::push(Self, BytesView) -> Array[ByteRecord] raise Refused
+
+#derive(Eq, @debug.Debug)
+pub struct StringRecord {
+  // private fields
+}
+pub fn StringRecord::fields(Self) -> ArrayView[String]
+pub fn StringRecord::get(Self, Int32) -> String?
+pub fn StringRecord::get_by_name(Self, headers~ : Self, StringView) -> String?
+pub fn StringRecord::is_empty(Self) -> Bool
+pub fn StringRecord::length(Self) -> Int32
+pub fn StringRecord::line(Self) -> Int32
+pub fn StringRecord::of(ArrayView[String], line? : Int32) -> Self
+pub impl Show for StringRecord
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Terminator {
+  Lf
+  CrLf
+}
+pub impl Show for Terminator
+
+pub struct Writer {
+  // private fields
+}
+pub fn Writer::new(dialect? : Dialect) -> Self raise Refused
+pub fn Writer::to_bytes(Self) -> Bytes
+pub fn Writer::to_string(Self) -> String raise Refused
+pub fn Writer::write_bytes_fields(Self, ArrayView[BytesView]) -> Unit raise Refused
+pub fn Writer::write_fields(Self, ArrayView[String]) -> Unit raise Refused
 
 // Type aliases
 

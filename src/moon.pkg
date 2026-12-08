@@ -1,2 +1,10 @@
-// What this package implements, and a first-hand link to the specification it
-// implements. A package without that link is not finished.
+// Streaming RFC 4180 CSV and TSV codec with real-time bounded memory limits,
+// chunk-safe FSM parsing, pull reading over ByteSource, and knob-merged dialects.
+// Implements RFC 4180 Common Format and MIME Type for CSV Files:
+// https://www.rfc-editor.org/rfc/rfc4180
+
+import {
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonknob",
+  "moonbitlang/core/encoding/utf8",
+}

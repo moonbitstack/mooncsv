@@ -1,0 +1,7 @@
+// Everything this repository does, in one run: `moon run src/examples/01-csv-tour`.
+pkgtype(kind: "executable")
+
+import {
+  "moonbitstack/mooncsv",
+  "moonbitstack/moonvar/slice",
+}
