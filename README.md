@@ -32,6 +32,10 @@ assert_eq(reader.next_record().unwrap().fields(), ["x", "1"][:])
 moon add moonbitstack/mooncsv
 ```
 
+## Conformance
+
+- RFC 4180 dialect parsing, streaming `ByteRecord`/`StringRecord` equivalence, and bounded-memory truncation verified with Z3 (`scripts/verify_formal.py`) and 4-target tests.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
