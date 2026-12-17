@@ -1,0 +1,74 @@
+name: Docs
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - "docs/**"
+      - "src/**"
+      - "scripts/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-26.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: generated pages are up to date
+        run: |
+          moon info --target all
+          python3 scripts/gen_api.py
+          git diff --exit-code
+
+      - name: documentation snippets compile
+        run: python3 scripts/check_snippets.py
+
+      - name: site passes its own checks
+        run: python3 scripts/check_site.py
+
+      - name: build the browser engine the printer calls
+        run: |
+          moon build --target js --release src/examples/browser
+          mkdir -p docs/engine
+          bundle="$(find _build/js/release/build -path '*examples/browser/browser.js' -print -quit)"
+          test -n "$bundle"
+          cp "$bundle" docs/engine/mooncsv.js
+
+      - uses: actions/configure-pages@v6
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
