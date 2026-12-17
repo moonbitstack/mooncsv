@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="logo-title">
+<title id="logo-title">mooncsv</title>
+<defs>
+<linearGradient id="ribbon" x1="9" y1="10" x2="57" y2="58" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#0d6657"/><stop offset=".52" stop-color="#259c7d"/><stop offset="1" stop-color="#6fd1a3"/>
+</linearGradient>
+<linearGradient id="comma" x1="42" y1="50" x2="53" y2="62" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#f6be57"/><stop offset="1" stop-color="#d9782a"/>
+</linearGradient>
+</defs>
+<path d="M12.5 14.5 H43.5 C54.5 14.5 54.5 29.5 43.5 29.5 H20.5 C9.5 29.5 9.5 44.5 20.5 44.5 H43.5 C52.5 44.5 55 53 48.5 58.5" fill="none" stroke="url(#ribbon)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="46.8" cy="56.2" r="4" fill="url(#comma)"/>
+<path d="M48.6 58.2 C47 60.8 44.6 62.2 41.6 62.6" fill="none" stroke="url(#comma)" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

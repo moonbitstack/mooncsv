@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>mooncsv — API reference</title>
+    <meta name="description" content="Complete API reference for moonbitstack/mooncsv: Dialect, DialectPatch, Reader and Writer types, functions, methods and Refused error cases, generated from pkg.generated.mbti and doc comments.">
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12.5 14.5H43.5C54.5 14.5 54.5 29.5 43.5 29.5H20.5C9.5 29.5 9.5 44.5 20.5 44.5H43.5C52.5 44.5 55 53 48.5 58.5" fill="none" stroke="%23259c7d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46.8" cy="56.2" r="4" fill="%23e08a33"/></svg>'>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <script>
+      (function () {
+        try {
+          var modes = ["system", "light", "dark", "scheduled"];
+          var mode = sessionStorage.getItem("mooncsv.theme");
+          if (modes.indexOf(mode) < 0) mode = "system";
+          var theme = mode;
+          if (mode === "system") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          } else if (mode === "scheduled") {
+            var zone = sessionStorage.getItem("mooncsv.tz") || "";
+            var hour = NaN;
+            try {
+              var parts = new Intl.DateTimeFormat("en-US", {
+                timeZone: zone || undefined,
+                hour: "2-digit",
+                hourCycle: "h23"
+              }).formatToParts(new Date());
+              for (var i = 0; i < parts.length; i += 1) {
+                if (parts[i].type === "hour") hour = parseInt(parts[i].value, 10);
+              }
+            } catch (err) { hour = NaN; }
+            if (!(hour >= 0 && hour <= 23)) hour = new Date().getHours();
+            theme = hour >= 7 && hour < 19 ? "light" : "dark";
+          }
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.setAttribute("data-theme-mode", mode);
+        } catch (err) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="sheet">
+      <header class="masthead">
+        <div class="formline">
+          <span>moonbitstack · codec division</span>
+          <span class="mid">continuous form · 132 column · carbon interleaved</span>
+          <span>form mc-4180</span>
+        </div>
+        <div class="masthead-row">
+          <a class="brand" href="index.html" aria-label="mooncsv home">
+            <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+            <span class="brand-text">
+              <span class="brand-name">mooncsv</span>
+              <span class="brand-tag">RFC 4180 codec</span>
+            </span>
+          </a>
+          <nav class="site-nav" aria-label="Site">
+            <a href="index.html">Home</a>
+            <a href="guide.html">Guide</a>
+            <a href="api.html" aria-current="page">API</a>
+            <a href="playground.html">Playground</a>
+          </nav>
+          <div class="masthead-tools">
+            <a class="gh-link" href="https://github.com/moonbitstack/mooncsv" aria-label="mooncsv on GitHub">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <div class="theme-wrap">
+              <button class="theme-trigger" id="theme-trigger" type="button" aria-expanded="false" aria-controls="theme-panel">
+                <span class="lamp" aria-hidden="true"></span>
+                <span id="theme-label">System</span>
+              </button>
+              <div class="theme-panel" id="theme-panel" hidden>
+                <p class="panel-title">Press lamp</p>
+                <div class="theme-opts" role="group" aria-label="Theme">
+                  <button type="button" data-theme-opt="system" aria-pressed="true">System</button>
+                  <button type="button" data-theme-opt="light" aria-pressed="false">Light</button>
+                  <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
+                  <button type="button" data-theme-opt="scheduled" aria-pressed="false">Shift 07–19</button>
+                </div>
+                <label class="tz-field" for="tz-input">
+                  <span>IANA time zone</span>
+                  <input id="tz-input" type="text" autocomplete="off" spellcheck="false" placeholder="Browser time zone">
+                </label>
+                <p class="tz-note" id="tz-note">Shift prints light from 07:00 to 19:00 in this zone.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="content">
+        <section class="page-head">
+          <p class="kicker">reference sheet · form mc-4180-a</p>
+          <h1>Every entry,<br><em>printed in full.</em></h1>
+          <p class="lede">One root package, one sheet. Signatures and doc comments are read from the generated interface and the source, then set here by <code>scripts/gen_api.py</code>.</p>
+          <div class="page-meta">
+            <span>module <b>moonbitstack/mooncsv</b></span>
+            <span>version <b>0.1.0</b></span>
+            <span><b>54</b> public entries</span>
+            <span><b>1</b> package</span>
+          </div>
+        </section>
+
+        <div class="tear" aria-hidden="true"><span>fold · tear</span></div>
+
+        <div class="api-layout">
+          <aside class="api-side" aria-label="API index">
+            <p class="side-title">On this sheet</p>
+            <div class="api-nav-group">
+  <a href="#group-functions">Functions</a>
+  <a class="sub" href="#fn-dumps">dumps</a>
+  <a class="sub" href="#fn-parse-bytes">parse_bytes</a>
+  <a class="sub" href="#fn-parse-string">parse_string</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-errors">Errors</a>
+  <a class="sub" href="#type-refused">Refused</a>
+  <a class="sub" href="#impl-impl-show-for-refused">impl Show for Refused</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-byterecord">ByteRecord</a>
+    <a class="sub" href="#method-byterecord-empty">ByteRecord::empty</a>
+    <a class="sub" href="#method-byterecord-from-fields">ByteRecord::from_fields</a>
+    <a class="sub" href="#method-byterecord-get">ByteRecord::get</a>
+    <a class="sub" href="#method-byterecord-is-empty">ByteRecord::is_empty</a>
+    <a class="sub" href="#method-byterecord-length">ByteRecord::length</a>
+    <a class="sub" href="#method-byterecord-line">ByteRecord::line</a>
+    <a class="sub" href="#method-byterecord-to-array">ByteRecord::to_array</a>
+    <a class="sub" href="#method-byterecord-to-string-record">ByteRecord::to_string_record</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-dialect">Dialect</a>
+    <a class="sub" href="#method-dialect-csv">Dialect::csv</a>
+    <a class="sub" href="#method-dialect-excel">Dialect::excel</a>
+    <a class="sub" href="#method-dialect-merge">Dialect::merge</a>
+    <a class="sub" href="#method-dialect-tsv">Dialect::tsv</a>
+    <a class="sub" href="#method-dialect-unix">Dialect::unix</a>
+    <a class="sub" href="#method-dialect-validate">Dialect::validate</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-dialectpatch">DialectPatch</a>
+    <a class="sub" href="#method-dialectpatch-empty">DialectPatch::empty</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-quotestyle">QuoteStyle</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-sourcereader">SourceReader</a>
+    <a class="sub" href="#method-sourcereader-from-source">SourceReader::from_source</a>
+    <a class="sub" href="#method-sourcereader-headers">SourceReader::headers</a>
+    <a class="sub" href="#method-sourcereader-next-byte-record">SourceReader::next_byte_record</a>
+    <a class="sub" href="#method-sourcereader-next-record">SourceReader::next_record</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-streamreader">StreamReader</a>
+    <a class="sub" href="#method-streamreader-finish">StreamReader::finish</a>
+    <a class="sub" href="#method-streamreader-headers">StreamReader::headers</a>
+    <a class="sub" href="#method-streamreader-line">StreamReader::line</a>
+    <a class="sub" href="#method-streamreader-new">StreamReader::new</a>
+    <a class="sub" href="#method-streamreader-push">StreamReader::push</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-stringrecord">StringRecord</a>
+    <a class="sub" href="#method-stringrecord-fields">StringRecord::fields</a>
+    <a class="sub" href="#method-stringrecord-get">StringRecord::get</a>
+    <a class="sub" href="#method-stringrecord-get-by-name">StringRecord::get_by_name</a>
+    <a class="sub" href="#method-stringrecord-is-empty">StringRecord::is_empty</a>
+    <a class="sub" href="#method-stringrecord-length">StringRecord::length</a>
+    <a class="sub" href="#method-stringrecord-line">StringRecord::line</a>
+    <a class="sub" href="#method-stringrecord-of">StringRecord::of</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-terminator">Terminator</a>
+</div>
+<div class="api-nav-group">
+  <a href="#type-writer">Writer</a>
+    <a class="sub" href="#method-writer-new">Writer::new</a>
+    <a class="sub" href="#method-writer-to-bytes">Writer::to_bytes</a>
+    <a class="sub" href="#method-writer-to-string">Writer::to_string</a>
+    <a class="sub" href="#method-writer-write-bytes-fields">Writer::write_bytes_fields</a>
+    <a class="sub" href="#method-writer-write-fields">Writer::write_fields</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-other">Other declarations</a>
+  <a class="sub" href="#impl-impl-show-for-byterecord">impl Show for ByteRecord</a>
+  <a class="sub" href="#impl-impl-show-for-quotestyle">impl Show for QuoteStyle</a>
+  <a class="sub" href="#impl-impl-show-for-stringrecord">impl Show for StringRecord</a>
+  <a class="sub" href="#impl-impl-show-for-terminator">impl Show for Terminator</a>
+</div>
+          </aside>
+          <div class="api-body">
+            <section class="api-group" id="group-functions">
+  <div class="api-group-head"><h2>Functions</h2><span class="api-kind">package</span></div>
+<article class="api-item" id="fn-dumps">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>dumps</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect) -&gt; String raise Refused</pre>
+  <p class="api-doc">Encode rows (and optional headers) into a CSV/TSV <code>String</code>.</p>
+</article>
+<article class="api-item" id="fn-parse-bytes">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>parse_bytes</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn parse_bytes(BytesView, dialect? : Dialect) -&gt; (ByteRecord?, Array[ByteRecord]) raise Refused</pre>
+  <p class="api-doc">Parse all records from an in-memory byte slice, returning <code>(headers, rows)</code>.</p>
+</article>
+<article class="api-item" id="fn-parse-string">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>parse_string</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn parse_string(StringView, dialect? : Dialect) -&gt; (StringRecord?, Array[StringRecord]) raise Refused</pre>
+  <p class="api-doc">Parse and UTF-8 decode all records from <code>text</code>, returning <code>(headers, rows)</code>.</p>
+</article>
+</section>
+<section class="api-group" id="group-errors">
+  <div class="api-group-head"><h2>Errors</h2><span class="api-kind">errors</span></div>
+<article class="api-item" id="type-refused">
+  <div class="api-item-head">
+    <span class="api-kind">error</span>
+    <h3>Refused</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) suberror Refused {
+  UnterminatedQuote(line~ : Int32, col~ : Int32)
+  BareQuote(line~ : Int32, col~ : Int32)
+  ArityMismatch(line~ : Int32, expected~ : Int32, got~ : Int32)
+  InvalidUtf8(line~ : Int32, field~ : Int32)
+  InvalidDialect(String)
+  Exceeded(kind~ : String, limit~ : Int32, got~ : Int32)
+}</pre>
+  <p class="api-doc">Why a CSV/TSV parse, configuration, or formatting operation was refused.</p>
+  <ul class="api-variants">
+    <li><b>UnterminatedQuote</b>(line~ : Int32, col~ : Int32) — Quoted field reached EOF without a closing quote.</li>
+    <li><b>BareQuote</b>(line~ : Int32, col~ : Int32) — Unescaped quote appeared inside or after an unquoted section.</li>
+    <li><b>ArityMismatch</b>(line~ : Int32, expected~ : Int32, got~ : Int32) — Row field count did not match header/first row width.</li>
+    <li><b>InvalidUtf8</b>(line~ : Int32, field~ : Int32) — Field bytes failed strict UTF-8 decoding.</li>
+    <li><b>InvalidDialect</b>(String) — Dialect delimiter/quote/bounds or `QuoteStyle::Never` payload is invalid.</li>
+    <li><b>Exceeded</b>(kind~ : String, limit~ : Int32, got~ : Int32) — Streaming record/field count or byte limit exceeded in real time.</li>
+  </ul>
+</article>
+<article class="api-item" id="impl-impl-show-for-refused">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for Refused</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for Refused</pre>
+</article>
+</section>
+<section class="api-group" id="type-byterecord">
+  <div class="api-group-head"><h2>ByteRecord</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-byterecord">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>ByteRecord</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub struct ByteRecord {
+  // private fields
+}</pre>
+  <p class="api-doc">Packed binary CSV record storing all fields in one contiguous <code>Bytes</code> buffer. Field <code>i</code> occupies slice <code>[prev_end, ends[i])</code> without allocating separate <code>Bytes</code> per cell.</p>
+</article>
+<article class="api-item" id="method-byterecord-empty">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::empty</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::empty(line? : Int32) -&gt; Self</pre>
+  <p class="api-doc">Construct an empty <code>ByteRecord</code>.</p>
+</article>
+<article class="api-item" id="method-byterecord-from-fields">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::from_fields</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::from_fields(ArrayView[BytesView], line? : Int32) -&gt; Self</pre>
+  <p class="api-doc">Pack an array of byte views into a contiguous <code>ByteRecord</code>.</p>
+</article>
+<article class="api-item" id="method-byterecord-get">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::get</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::get(Self, Int32) -&gt; BytesView?</pre>
+  <p class="api-doc">Return a zero-copy view of field <code>index</code>, or <code>None</code> if out of range.</p>
+</article>
+<article class="api-item" id="method-byterecord-is-empty">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::is_empty</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::is_empty(Self) -&gt; Bool</pre>
+  <p class="api-doc">Whether the record contains zero fields.</p>
+</article>
+<article class="api-item" id="method-byterecord-length">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::length</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::length(Self) -&gt; Int32</pre>
+  <p class="api-doc">Number of fields in the record.</p>
+</article>
+<article class="api-item" id="method-byterecord-line">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::line</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::line(Self) -&gt; Int32</pre>
+  <p class="api-doc">1-based starting line number of this record in the input stream.</p>
+</article>
+<article class="api-item" id="method-byterecord-to-array">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::to_array</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::to_array(Self) -&gt; Array[Bytes]</pre>
+  <p class="api-doc">Materialize each field as an owned <code>Bytes</code>.</p>
+</article>
+<article class="api-item" id="method-byterecord-to-string-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::to_string_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::to_string_record(Self) -&gt; StringRecord raise Refused</pre>
+  <p class="api-doc">Decode every field as strict UTF-8 into a <code>StringRecord</code>.</p>
+</article>
+</section>
+<section class="api-group" id="type-dialect">
+  <div class="api-group-head"><h2>Dialect</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-dialect">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>Dialect</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) struct Dialect {
+  delimiter : Byte
+  quote : Byte
+  escape : Byte?
+  double_quote : Bool
+  comment : Byte?
+  trim_whitespace : Bool
+  flexible_arity : Bool
+  has_header : Bool
+  quote_style : QuoteStyle
+  terminator : Terminator
+  max_field_bytes : Int32
+  max_record_bytes : Int32
+  max_fields : Int32
+}</pre>
+  <p class="api-doc">Delimiter, quoting, escaping, header, and real-time memory guard settings.</p>
+</article>
+<article class="api-item" id="method-dialect-csv">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Dialect::csv</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::csv() -&gt; Self</pre>
+  <p class="api-doc">Standard comma-separated RFC 4180 dialect (<code>\n</code> output, header enabled).</p>
+</article>
+<article class="api-item" id="method-dialect-excel">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Dialect::excel</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::excel() -&gt; Self</pre>
+  <p class="api-doc">Excel CSV dialect emitting <code>\r\n</code> CRLF records.</p>
+</article>
+<article class="api-item" id="method-dialect-merge">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Dialect::merge</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::merge(Self, DialectPatch, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self]) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Overlay <code>patch</code> fields onto <code>self</code> according to <code>@moonknob</code> precedence rules.</p>
+</article>
+<article class="api-item" id="method-dialect-tsv">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Dialect::tsv</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::tsv() -&gt; Self</pre>
+  <p class="api-doc">Standard tab-separated TSV dialect.</p>
+</article>
+<article class="api-item" id="method-dialect-unix">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Dialect::unix</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::unix() -&gt; Self</pre>
+  <p class="api-doc">Unix backslash-escaped dialect with flexible row widths.</p>
+</article>
+<article class="api-item" id="method-dialect-validate">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Dialect::validate</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::validate(Self) -&gt; Unit raise Refused</pre>
+  <p class="api-doc">Validate delimiter, quote, comment, and resource ceiling invariants.</p>
+</article>
+</section>
+<section class="api-group" id="type-dialectpatch">
+  <div class="api-group-head"><h2>DialectPatch</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-dialectpatch">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>DialectPatch</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) struct DialectPatch {
+  delimiter : Byte?
+  quote : Byte?
+  escape : Byte??
+  double_quote : Bool?
+  comment : Byte??
+  trim_whitespace : Bool?
+  flexible_arity : Bool?
+  has_header : Bool?
+  quote_style : QuoteStyle?
+  terminator : Terminator?
+  max_field_bytes : Int32?
+  max_record_bytes : Int32?
+  max_fields : Int32?
+}</pre>
+  <p class="api-doc">Optional dialect overrides merged onto a base <code>Dialect</code> via <code>@moonknob</code>.</p>
+</article>
+<article class="api-item" id="method-dialectpatch-empty">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>DialectPatch::empty</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn DialectPatch::empty() -&gt; Self</pre>
+  <p class="api-doc">Empty <code>DialectPatch</code> overriding nothing.</p>
+</article>
+</section>
+<section class="api-group" id="type-quotestyle">
+  <div class="api-group-head"><h2>QuoteStyle</h2><span class="api-kind">enum</span></div>
+<article class="api-item" id="type-quotestyle">
+  <div class="api-item-head">
+    <span class="api-kind">enum</span>
+    <h3>QuoteStyle</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) enum QuoteStyle {
+  Necessary
+  Always
+  NonNumeric
+  Never
+}</pre>
+  <p class="api-doc">Quoting strategy used when emitting fields.</p>
+  <ul class="api-variants">
+    <li><b>Necessary</b> — Quote only when delimiter, quote, `\r`, or `\n` appears in the field.</li>
+    <li><b>Always</b> — Quote every emitted field.</li>
+    <li><b>NonNumeric</b> — Quote fields that do not parse as simple ASCII numbers.</li>
+    <li><b>Never</b> — Emit raw fields and refuse any field containing delimiter, quote, `\r`, or `\n`.</li>
+  </ul>
+</article>
+</section>
+<section class="api-group" id="type-sourcereader">
+  <div class="api-group-head"><h2>SourceReader</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-sourcereader">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>SourceReader</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub struct SourceReader {
+  // private fields
+}</pre>
+  <p class="api-doc">Pull-based CSV/TSV reader streaming chunks from any <code>@slice.ByteSource</code> with constant chunk-buffer memory.</p>
+</article>
+<article class="api-item" id="method-sourcereader-from-source">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>SourceReader::from_source</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn SourceReader::from_source(&amp;@slice.ByteSource, dialect? : Dialect, chunk_size? : Int32) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Construct a pull reader over <code>source</code> reading blocks of <code>chunk_size</code> bytes.</p>
+</article>
+<article class="api-item" id="method-sourcereader-headers">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>SourceReader::headers</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn SourceReader::headers(Self) -&gt; StringRecord? raise Refused</pre>
+  <p class="api-doc">Read and decode the header record if configured, or <code>None</code> if input is empty or <code>has_header</code> is false.</p>
+</article>
+<article class="api-item" id="method-sourcereader-next-byte-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>SourceReader::next_byte_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn SourceReader::next_byte_record(Self) -&gt; ByteRecord? raise Refused</pre>
+  <p class="api-doc">Pull the next packed <code>ByteRecord</code>, returning <code>None</code> at EOF.</p>
+</article>
+<article class="api-item" id="method-sourcereader-next-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>SourceReader::next_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn SourceReader::next_record(Self) -&gt; StringRecord? raise Refused</pre>
+  <p class="api-doc">Pull and UTF-8 decode the next <code>StringRecord</code>, returning <code>None</code> at EOF.</p>
+</article>
+</section>
+<section class="api-group" id="type-streamreader">
+  <div class="api-group-head"><h2>StreamReader</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-streamreader">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>StreamReader</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub struct StreamReader {
+  // private fields
+}</pre>
+  <p class="api-doc">Chunk-safe push finite-state CSV/TSV parser enforcing field and record memory caps before buffering each incoming byte.</p>
+</article>
+<article class="api-item" id="method-streamreader-finish">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StreamReader::finish</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StreamReader::finish(Self) -&gt; ByteRecord? raise Refused</pre>
+  <p class="api-doc">Signal EOF to the streaming parser and flush any trailing record.</p>
+</article>
+<article class="api-item" id="method-streamreader-headers">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StreamReader::headers</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StreamReader::headers(Self) -&gt; ByteRecord?</pre>
+  <p class="api-doc">Captured header row when <code>dialect.has_header</code> is true and row 1 has completed.</p>
+</article>
+<article class="api-item" id="method-streamreader-line">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StreamReader::line</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StreamReader::line(Self) -&gt; Int32</pre>
+  <p class="api-doc">Current 1-based input line number.</p>
+</article>
+<article class="api-item" id="method-streamreader-new">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StreamReader::new</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StreamReader::new(dialect? : Dialect) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Create a new streaming CSV parser configured by <code>dialect</code>.</p>
+</article>
+<article class="api-item" id="method-streamreader-push">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StreamReader::push</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StreamReader::push(Self, BytesView) -&gt; Array[ByteRecord] raise Refused</pre>
+  <p class="api-doc">Feed an arbitrary slice of bytes (even 1 byte at a time) and return any completed <code>ByteRecord</code> rows.</p>
+</article>
+</section>
+<section class="api-group" id="type-stringrecord">
+  <div class="api-group-head"><h2>StringRecord</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-stringrecord">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>StringRecord</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub struct StringRecord {
+  // private fields
+}</pre>
+  <p class="api-doc">Validated UTF-8 CSV record.</p>
+</article>
+<article class="api-item" id="method-stringrecord-fields">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::fields</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::fields(Self) -&gt; ArrayView[String]</pre>
+  <p class="api-doc">Immutable slice over all decoded column strings.</p>
+</article>
+<article class="api-item" id="method-stringrecord-get">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::get</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::get(Self, Int32) -&gt; String?</pre>
+  <p class="api-doc">Field string at <code>index</code>, or <code>None</code> if out of range.</p>
+</article>
+<article class="api-item" id="method-stringrecord-get-by-name">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::get_by_name</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::get_by_name(Self, headers~ : Self, StringView) -&gt; String?</pre>
+  <p class="api-doc">Look up a field in <code>self</code> matching column <code>name</code> in <code>headers</code>.</p>
+</article>
+<article class="api-item" id="method-stringrecord-is-empty">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::is_empty</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::is_empty(Self) -&gt; Bool</pre>
+  <p class="api-doc">Whether the record contains zero columns.</p>
+</article>
+<article class="api-item" id="method-stringrecord-length">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::length</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::length(Self) -&gt; Int32</pre>
+  <p class="api-doc">Number of columns in the record.</p>
+</article>
+<article class="api-item" id="method-stringrecord-line">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::line</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::line(Self) -&gt; Int32</pre>
+  <p class="api-doc">1-based starting line number of this record.</p>
+</article>
+<article class="api-item" id="method-stringrecord-of">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::of</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::of(ArrayView[String], line? : Int32) -&gt; Self</pre>
+  <p class="api-doc">Construct a <code>StringRecord</code> from string slices.</p>
+</article>
+</section>
+<section class="api-group" id="type-terminator">
+  <div class="api-group-head"><h2>Terminator</h2><span class="api-kind">enum</span></div>
+<article class="api-item" id="type-terminator">
+  <div class="api-item-head">
+    <span class="api-kind">enum</span>
+    <h3>Terminator</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) enum Terminator {
+  Lf
+  CrLf
+}</pre>
+  <p class="api-doc">Line ending sequence emitted by <code>Writer</code>.</p>
+  <ul class="api-variants">
+    <li><b>Lf</b> — Single `\n`.</li>
+    <li><b>CrLf</b> — RFC 4180 CRLF (`\r\n`).</li>
+  </ul>
+</article>
+</section>
+<section class="api-group" id="type-writer">
+  <div class="api-group-head"><h2>Writer</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-writer">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>Writer</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub struct Writer {
+  // private fields
+}</pre>
+  <p class="api-doc">RFC 4180 CSV/TSV formatter with configurable <code>QuoteStyle</code> and record terminators.</p>
+</article>
+<article class="api-item" id="method-writer-new">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Writer::new</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Writer::new(dialect? : Dialect) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Construct a <code>Writer</code> validated against <code>dialect</code>.</p>
+</article>
+<article class="api-item" id="method-writer-to-bytes">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Writer::to_bytes</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Writer::to_bytes(Self) -&gt; Bytes</pre>
+  <p class="api-doc">Serialize accumulated output as immutable <code>Bytes</code>.</p>
+</article>
+<article class="api-item" id="method-writer-to-string">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Writer::to_string</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Writer::to_string(Self) -&gt; String raise Refused</pre>
+  <p class="api-doc">Decode accumulated UTF-8 CSV output into a <code>String</code>.</p>
+</article>
+<article class="api-item" id="method-writer-write-bytes-fields">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Writer::write_bytes_fields</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Writer::write_bytes_fields(Self, ArrayView[BytesView]) -&gt; Unit raise Refused</pre>
+  <p class="api-doc">Write one record of raw byte fields.</p>
+</article>
+<article class="api-item" id="method-writer-write-fields">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Writer::write_fields</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Writer::write_fields(Self, ArrayView[String]) -&gt; Unit raise Refused</pre>
+  <p class="api-doc">Write one record of UTF-8 string fields.</p>
+</article>
+</section>
+<section class="api-group" id="group-other">
+  <div class="api-group-head"><h2>Other declarations</h2><span class="api-kind">other declarations</span></div>
+<article class="api-item" id="impl-impl-show-for-byterecord">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for ByteRecord</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for ByteRecord</pre>
+</article>
+<article class="api-item" id="impl-impl-show-for-quotestyle">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for QuoteStyle</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for QuoteStyle</pre>
+</article>
+<article class="api-item" id="impl-impl-show-for-stringrecord">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for StringRecord</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for StringRecord</pre>
+</article>
+<article class="api-item" id="impl-impl-show-for-terminator">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for Terminator</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for Terminator</pre>
+</article>
+</section>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-foot">
+        <div class="tear" aria-hidden="true"><span>tear here</span></div>
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <img src="assets/logo.svg" alt="" width="34" height="34">
+            <div>
+              <strong>mooncsv</strong>
+              <p>Streaming RFC 4180 CSV and TSV codec with bounded memory guards for MoonBit.</p>
+            </div>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Sheets</p>
+            <a href="index.html">Home</a>
+            <a href="guide.html">Guide</a>
+            <a href="api.html">API</a>
+            <a href="playground.html">Playground</a>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Elsewhere</p>
+            <a href="https://github.com/moonbitstack/mooncsv">GitHub repository</a>
+            <a href="https://mooncakes.io/docs/moonbitstack/mooncsv">Mooncakes</a>
+            <a href="https://moonbitstack.github.io/">MoonBitStack</a>
+          </div>
+        </div>
+        <div class="foot-base">
+          <span>© moonbitstack · Apache-2.0</span>
+          <span>End of form MC-4180</span>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="assets/site.js"></script>
+  </body>
+</html>

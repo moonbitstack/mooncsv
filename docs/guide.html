@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>mooncsv — guide</title>
+    <meta name="description" content="A progressive guide to mooncsv: parsing CSV and TSV, merging dialects, reading zero-copy byte records, writing CSV, streaming chunks, pulling from ByteSource, and handling refusals.">
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12.5 14.5H43.5C54.5 14.5 54.5 29.5 43.5 29.5H20.5C9.5 29.5 9.5 44.5 20.5 44.5H43.5C52.5 44.5 55 53 48.5 58.5" fill="none" stroke="%23259c7d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46.8" cy="56.2" r="4" fill="%23e08a33"/></svg>'>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <script>
+      (function () {
+        try {
+          var modes = ["system", "light", "dark", "scheduled"];
+          var mode = sessionStorage.getItem("mooncsv.theme");
+          if (modes.indexOf(mode) < 0) mode = "system";
+          var theme = mode;
+          if (mode === "system") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          } else if (mode === "scheduled") {
+            var zone = sessionStorage.getItem("mooncsv.tz") || "";
+            var hour = NaN;
+            try {
+              var parts = new Intl.DateTimeFormat("en-US", {
+                timeZone: zone || undefined,
+                hour: "2-digit",
+                hourCycle: "h23"
+              }).formatToParts(new Date());
+              for (var i = 0; i < parts.length; i += 1) {
+                if (parts[i].type === "hour") hour = parseInt(parts[i].value, 10);
+              }
+            } catch (err) { hour = NaN; }
+            if (!(hour >= 0 && hour <= 23)) hour = new Date().getHours();
+            theme = hour >= 7 && hour < 19 ? "light" : "dark";
+          }
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.setAttribute("data-theme-mode", mode);
+        } catch (err) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="sheet">
+      <header class="masthead">
+        <div class="formline">
+          <span>moonbitstack · codec division</span>
+          <span class="mid">continuous form · 132 column · carbon interleaved</span>
+          <span>form mc-4180</span>
+        </div>
+        <div class="masthead-row">
+          <a class="brand" href="index.html" aria-label="mooncsv home">
+            <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+            <span class="brand-text">
+              <span class="brand-name">mooncsv</span>
+              <span class="brand-tag">RFC 4180 codec</span>
+            </span>
+          </a>
+          <nav class="site-nav" aria-label="Site">
+            <a href="index.html">Home</a>
+            <a href="guide.html" aria-current="page">Guide</a>
+            <a href="api.html">API</a>
+            <a href="playground.html">Playground</a>
+          </nav>
+          <div class="masthead-tools">
+            <a class="gh-link" href="https://github.com/moonbitstack/mooncsv" aria-label="mooncsv on GitHub">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <div class="theme-wrap">
+              <button class="theme-trigger" id="theme-trigger" type="button" aria-expanded="false" aria-controls="theme-panel">
+                <span class="lamp" aria-hidden="true"></span>
+                <span id="theme-label">System</span>
+              </button>
+              <div class="theme-panel" id="theme-panel" hidden>
+                <p class="panel-title">Press lamp</p>
+                <div class="theme-opts" role="group" aria-label="Theme">
+                  <button type="button" data-theme-opt="system" aria-pressed="true">System</button>
+                  <button type="button" data-theme-opt="light" aria-pressed="false">Light</button>
+                  <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
+                  <button type="button" data-theme-opt="scheduled" aria-pressed="false">Shift 07–19</button>
+                </div>
+                <label class="tz-field" for="tz-input">
+                  <span>IANA time zone</span>
+                  <input id="tz-input" type="text" autocomplete="off" spellcheck="false" placeholder="Browser time zone">
+                </label>
+                <p class="tz-note" id="tz-note">Shift prints light from 07:00 to 19:00 in this zone.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="content">
+        <section class="page-head">
+          <p class="kicker">guide · form mc-4180-g</p>
+          <h1>From one line<br>to a <em>byte source.</em></h1>
+          <p class="lede">Seven passes through the codec, each one a little lower in the stack: strings first, then dialects, packed byte records, the writer, chunked push parsing, pull reading, and the refusals that tell you where the tape tore.</p>
+        </section>
+
+        <div class="tear" aria-hidden="true"><span>fold · tear</span></div>
+
+        <div class="guide-layout">
+          <aside class="guide-toc" aria-label="Guide contents">
+            <p class="toc-title">On this sheet</p>
+            <ol>
+              <li><a href="#first-row"><span>01</span>First row</a></li>
+              <li><a href="#dialects"><span>02</span>Dialects &amp; patches</a></li>
+              <li><a href="#byte-records"><span>03</span>Byte records</a></li>
+              <li><a href="#writing"><span>04</span>Writing CSV</a></li>
+              <li><a href="#push-stream"><span>05</span>Push streaming</a></li>
+              <li><a href="#pull-stream"><span>06</span>Pull streaming</a></li>
+              <li><a href="#refusals"><span>07</span>Refusals</a></li>
+            </ol>
+          </aside>
+
+          <div class="guide-main">
+            <section class="guide-section" id="first-row">
+              <div class="sec-head">
+                <span class="sec-no">01</span>
+                <h2>First row</h2>
+              </div>
+              <div class="prose">
+                <p>Install the module, then call <code class="mono">parse_string</code>. It takes text as a <code class="mono">StringView</code>, returns the captured header (when <code class="mono">has_header</code> is true, the default) and the data records. Each <code class="mono">StringRecord</code> knows the 1-based line it started on and looks fields up by position or by header name.</p>
+              </div>
+              <figure class="code-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">moonbit · parse_string</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="moonbit">let wire = "name,born\nAda,1815\nGrace,1906\n"
+let (header, rows) = @mooncsv.parse_string(wire)
+let h = header.unwrap()
+println("header line \{h.line()}: \{h.length()} fields")
+for field in h.fields() {
+  println("  column: \{field}")
+}
+println("row \{rows.length()} lines, Grace is on line \{rows[1].line()}")
+assert_eq(rows[1].get_by_name(headers=h, "name"), Some("Grace"))</pre>
+              </figure>
+              <figure class="output-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">printed output</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="text">header line 1: 2 fields
+  column: name
+  column: born
+row 2 lines, Grace is on line 3</pre>
+              </figure>
+              <div class="note"><b>Rows, not lines.</b> A quoted field may carry newlines, so a record can span several lines. <code class="mono">line()</code> always reports where the record began, which is what an arity or quote error points at.</div>
+            </section>
+
+            <section class="guide-section" id="dialects">
+              <div class="sec-head">
+                <span class="sec-no">02</span>
+                <h2>Dialects &amp; patches</h2>
+              </div>
+              <div class="prose">
+                <p>A <code class="mono">Dialect</code> is a plain record: delimiter, quote byte, optional escape and comment bytes, double-quote flag, whitespace trimming, flexible arity, header flag, writer quote style, record terminator, and three memory ceilings. Start from <code class="mono">csv()</code>, <code class="mono">tsv()</code>, <code class="mono">excel()</code> or <code class="mono">unix()</code>, then overlay only what changes with a <code class="mono">DialectPatch</code> and <code class="mono">Dialect::merge</code>. Merge validates the settled dialect.</p>
+              </div>
+              <figure class="code-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">moonbit · semicolon + CRLF</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="moonbit">let merged = @mooncsv.Dialect::csv().merge({
+  ..@mooncsv.DialectPatch::empty(),
+  delimiter: Some(b';'),
+  terminator: Some(@mooncsv.CrLf),
+})
+let out = @mooncsv.dumps([["a;b", "c"], ["1", "2"]], dialect=merged)
+println("merged delimiter=\{merged.delimiter == b';'} crlf=\{merged.terminator == @mooncsv.CrLf}")
+println("output bytes: \{out.length()}")
+println(out)</pre>
+              </figure>
+              <figure class="output-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">printed output · CRLF endings</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="text">merged delimiter=true crlf=true
+output bytes: 14
+"a;b";c
+1;2</pre>
+              </figure>
+              <div class="note"><b>Conflicting bytes are refused.</b> Delimiter and quote must differ and cannot be CR or LF; a comment byte cannot collide with delimiter, quote or newline; an escape byte cannot collide with delimiter or newline; ceilings must be positive and <code class="mono">max_field_bytes</code> cannot exceed <code class="mono">max_record_bytes</code>. Anything else raises <code class="mono">InvalidDialect</code>.</div>
+            </section>
+
+            <section class="guide-section" id="byte-records">
+              <div class="sec-head">
+                <span class="sec-no">03</span>
+                <h2>Byte records</h2>
+              </div>
+              <div class="prose">
+                <p><code class="mono">parse_bytes</code> stops before UTF-8 validation and returns <code class="mono">ByteRecord</code> values. Every field of a record is stored in one packed <code class="mono">Bytes</code> buffer; <code class="mono">get(i)</code> returns a <code class="mono">BytesView</code> into it without allocating. Materialise copies with <code class="mono">to_array()</code>, or validate and decode to a <code class="mono">StringRecord</code> when you need text.</p>
+              </div>
+              <figure class="code-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">moonbit · packed fields</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="moonbit">let (_, raw_rows) = @mooncsv.parse_bytes(b"id,note\r\n7,\"a,b\"\r\n"[:])
+let row = raw_rows[0]
+let note = row.get(1).unwrap()
+let decoded = row.to_string_record()
+assert_eq(decoded.get(0), Some("7"))
+assert_eq(decoded.get(1), Some("a,b"))
+println("line=\{row.line()} fields=\{row.length()} note bytes=\{note.length()}")</pre>
+              </figure>
+              <figure class="output-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">printed output</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="text">line=2 fields=2 note bytes=3</pre>
+              </figure>
+              <div class="note"><b>Decoding is the only place UTF-8 can refuse.</b> <code class="mono">to_string_record()</code> validates each field and raises <code class="mono">InvalidUtf8(line~, field~)</code> with the record's line and the zero-based field index. Bytes that are not text can still travel through <code class="mono">ByteRecord</code> untouched.</div>
+            </section>
+
+            <section class="guide-section" id="writing">
+              <div class="sec-head">
+                <span class="sec-no">04</span>
+                <h2>Writing CSV</h2>
+              </div>
+              <div class="prose">
+                <p><code class="mono">Writer</code> owns a dialect and a buffer. Feed it fields with <code class="mono">write_fields</code> (strings) or <code class="mono">write_bytes_fields</code> (raw bytes), then take <code class="mono">to_string()</code> or <code class="mono">to_bytes()</code>. <code class="mono">QuoteStyle::Necessary</code> quotes only fields that need it; <code class="mono">Always</code> quotes every field; <code class="mono">NonNumeric</code> also quotes anything that is not a plain ASCII number; <code class="mono">Never</code> refuses hazardous fields. <code class="mono">dumps</code> wraps this for a whole table with optional headers.</p>
+              </div>
+              <figure class="code-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">moonbit · NonNumeric quoting</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="moonbit">let w = @mooncsv.Writer::new(dialect={
+  ..@mooncsv.Dialect::csv(),
+  quote_style: @mooncsv.NonNumeric,
+})
+w.write_fields(["id", "42", "3.5", "hello"][:])
+println(w.to_string())</pre>
+              </figure>
+              <figure class="output-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">printed output</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="text">"id",42,3.5,"hello"</pre>
+              </figure>
+              <div class="note"><b>One quote style, one terminator.</b> <code class="mono">Terminator::Lf</code> ends a record with a single newline; <code class="mono">Terminator::CrLf</code> writes RFC 4180's <code class="mono">\r\n</code>. When <code class="mono">double_quote</code> is false, quotes inside fields use the escape byte or the writer refuses to emit them.</div>
+            </section>
+
+            <section class="guide-section" id="push-stream">
+              <div class="sec-head">
+                <span class="sec-no">05</span>
+                <h2>Push streaming</h2>
+              </div>
+              <div class="prose">
+                <p><code class="mono">StreamReader::push</code> accepts any byte slice and returns the records completed inside it. State survives between calls — even one byte at a time across a quoted field or a <code class="mono">\r\n</code> pair. The header is captured when <code class="mono">has_header</code> is true, <code class="mono">finish()</code> flushes a last record without a trailing newline, and the three ceilings are enforced before each byte is buffered.</p>
+              </div>
+              <figure class="code-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">moonbit · one byte at a time</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="moonbit">let source = b"a,b\n1,x\n2,z"
+let reader = @mooncsv.StreamReader::new(dialect={
+  ..@mooncsv.Dialect::csv(),
+  has_header: false,
+})
+let records : Array[@mooncsv.ByteRecord] = []
+for i in 0..&lt;source.length() {
+  for rec in reader.push(source[i:i + 1]) {
+    records.push(rec)
+  }
+}
+match reader.finish() {
+  Some(last) => records.push(last)
+  None => ()
+}
+println("records: \{records.length()}")
+for rec in records {
+  let fields = rec.to_string_record().fields()
+  println("line \{rec.line()}: \{fields[0]} + \{fields[1]}")
+}</pre>
+              </figure>
+              <figure class="output-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">printed output</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="text">records: 3
+line 1: a + b
+line 2: 1 + x
+line 3: 2 + z</pre>
+              </figure>
+              <div class="note"><b>Runaway input fails early.</b> With a five-byte field cap, pushing the sixth byte raises <code class="mono">Exceeded(kind="field_bytes", limit=5, got=6)</code> immediately — no delimiter or newline needed. The guard state resets per record, and <code class="mono">line()</code> reports the current 1-based input line.</div>
+            </section>
+
+            <section class="guide-section" id="pull-stream">
+              <div class="sec-head">
+                <span class="sec-no">06</span>
+                <h2>Pull streaming</h2>
+              </div>
+              <div class="prose">
+                <p>When bytes live behind a <code class="mono">@slice.ByteSource</code> — a file, a cursor, a segmented buffer — <code class="mono">SourceReader::from_source</code> pulls fixed blocks of <code class="mono">chunk_size</code> bytes (16 KiB by default) and keeps only that block plus the parser's current record. <code class="mono">headers()</code> decodes the header row; <code class="mono">next_byte_record()</code> and <code class="mono">next_record()</code> return rows until <code class="mono">None</code>.</p>
+              </div>
+              <figure class="code-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">moonbit · pull in 3-byte blocks</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="moonbit">let src = @slice.BytesSource::of(b"k,v\nalpha,10\nbeta,20\n")
+let pull = @mooncsv.SourceReader::from_source(src, chunk_size=3)
+let pull_header = pull.headers().unwrap()
+let first = pull.next_record().unwrap()
+let second = pull.next_record().unwrap()
+println("header: \{pull_header.fields()[0]} / \{pull_header.fields()[1]}")
+println("first: \{first.get(0).unwrap()}")
+println("second: \{second.get(1).unwrap()}")
+assert_true(pull.next_record() is None)</pre>
+              </figure>
+              <figure class="output-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">printed output</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="text">header: k / v
+first: alpha
+second: 20</pre>
+              </figure>
+              <div class="note"><b>Same parser underneath.</b> <code class="mono">SourceReader</code> wraps a <code class="mono">StreamReader</code>; <code class="mono">@slice.SegmentedSource</code> and <code class="mono">BytesSource</code> both implement <code class="mono">ByteSource</code>, so the same code reads memory or a segmented stream.</div>
+            </section>
+
+            <section class="guide-section" id="refusals">
+              <div class="sec-head">
+                <span class="sec-no">07</span>
+                <h2>Refusals</h2>
+              </div>
+              <div class="prose">
+                <p>Failures are one <code class="mono">Refused</code> error type with six cases, each carrying the coordinates of the problem: <code class="mono">UnterminatedQuote</code>, <code class="mono">BareQuote</code>, <code class="mono">ArityMismatch</code>, <code class="mono">InvalidUtf8</code>, <code class="mono">InvalidDialect</code> and <code class="mono">Exceeded</code>. Match on the case to react; print it for a one-line report.</p>
+              </div>
+              <figure class="code-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">moonbit · three ways to be refused</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="moonbit">try {
+  let _ = @mooncsv.parse_string("a,b\n1,2\"x\n")
+} catch {
+  @mooncsv.BareQuote(line~, col~) =>
+    println("BareQuote at line \{line}, col \{col}")
+  err => println(err)
+}
+try {
+  let _ = @mooncsv.parse_string("a,b\n1\n")
+} catch {
+  @mooncsv.ArityMismatch(line~, expected~, got~) =>
+    println("ArityMismatch line \{line}: want \{expected}, got \{got}")
+  err => println(err)
+}
+let tiny = {
+  ..@mooncsv.Dialect::csv(),
+  has_header: false,
+  max_field_bytes: 4,
+}
+try {
+  let _ = @mooncsv.StreamReader::new(dialect=tiny).push(b"abcde"[:])
+} catch {
+  @mooncsv.Exceeded(kind~, limit~, got~) =>
+    println("Exceeded \{kind}: limit \{limit}, got \{got}")
+  err => println(err)
+}</pre>
+              </figure>
+              <figure class="output-slip">
+                <div class="slip-bar">
+                  <span class="slip-kind">printed output</span>
+                  <button class="slip-copy" type="button" data-copy-slip>copy</button>
+                </div>
+                <pre data-lang="text">BareQuote at line 2, col 4
+ArityMismatch line 2: want 2, got 1
+Exceeded field_bytes: limit 4, got 5</pre>
+              </figure>
+              <div class="note"><b>Exact positions.</b> Quote and arity errors point at the 1-based input line and column where the parser stopped (a column may sit one past the last character for an unterminated quote). <code class="mono">InvalidUtf8</code> names the line and field index. <code class="mono">Exceeded</code> names the guard in <code class="mono">kind</code> along with <code class="mono">limit</code> and <code class="mono">got</code>.</div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-foot">
+        <div class="tear" aria-hidden="true"><span>tear here</span></div>
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <img src="assets/logo.svg" alt="" width="34" height="34">
+            <div>
+              <strong>mooncsv</strong>
+              <p>Streaming RFC 4180 CSV and TSV codec with bounded memory guards for MoonBit.</p>
+            </div>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Sheets</p>
+            <a href="index.html">Home</a>
+            <a href="guide.html">Guide</a>
+            <a href="api.html">API</a>
+            <a href="playground.html">Playground</a>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Elsewhere</p>
+            <a href="https://github.com/moonbitstack/mooncsv">GitHub repository</a>
+            <a href="https://mooncakes.io/docs/moonbitstack/mooncsv">Mooncakes</a>
+            <a href="https://moonbitstack.github.io/">MoonBitStack</a>
+          </div>
+        </div>
+        <div class="foot-base">
+          <span>© moonbitstack · Apache-2.0</span>
+          <span>End of form MC-4180</span>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="assets/site.js"></script>
+  </body>
+</html>

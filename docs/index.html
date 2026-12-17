@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>mooncsv — streaming CSV and TSV for MoonBit</title>
+    <meta name="description" content="mooncsv is a streaming RFC 4180 CSV and TSV codec for MoonBit: zero-copy record views, real-time memory guards, chunk-safe push parsing, pull reading over ByteSource, and composable dialects.">
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12.5 14.5H43.5C54.5 14.5 54.5 29.5 43.5 29.5H20.5C9.5 29.5 9.5 44.5 20.5 44.5H43.5C52.5 44.5 55 53 48.5 58.5" fill="none" stroke="%23259c7d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46.8" cy="56.2" r="4" fill="%23e08a33"/></svg>'>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <script>
+      (function () {
+        try {
+          var modes = ["system", "light", "dark", "scheduled"];
+          var mode = sessionStorage.getItem("mooncsv.theme");
+          if (modes.indexOf(mode) < 0) mode = "system";
+          var theme = mode;
+          if (mode === "system") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          } else if (mode === "scheduled") {
+            var zone = sessionStorage.getItem("mooncsv.tz") || "";
+            var hour = NaN;
+            try {
+              var parts = new Intl.DateTimeFormat("en-US", {
+                timeZone: zone || undefined,
+                hour: "2-digit",
+                hourCycle: "h23"
+              }).formatToParts(new Date());
+              for (var i = 0; i < parts.length; i += 1) {
+                if (parts[i].type === "hour") hour = parseInt(parts[i].value, 10);
+              }
+            } catch (err) { hour = NaN; }
+            if (!(hour >= 0 && hour <= 23)) hour = new Date().getHours();
+            theme = hour >= 7 && hour < 19 ? "light" : "dark";
+          }
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.setAttribute("data-theme-mode", mode);
+        } catch (err) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="sheet">
+      <header class="masthead">
+        <div class="formline">
+          <span>moonbitstack · codec division</span>
+          <span class="mid">continuous form · 132 column · carbon interleaved</span>
+          <span>form mc-4180</span>
+        </div>
+        <div class="masthead-row">
+          <a class="brand" href="index.html" aria-label="mooncsv home">
+            <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+            <span class="brand-text">
+              <span class="brand-name">mooncsv</span>
+              <span class="brand-tag">RFC 4180 codec</span>
+            </span>
+          </a>
+          <nav class="site-nav" aria-label="Site">
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="guide.html">Guide</a>
+            <a href="api.html">API</a>
+            <a href="playground.html">Playground</a>
+          </nav>
+          <div class="masthead-tools">
+            <a class="gh-link" href="https://github.com/moonbitstack/mooncsv" aria-label="mooncsv on GitHub">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <div class="theme-wrap">
+              <button class="theme-trigger" id="theme-trigger" type="button" aria-expanded="false" aria-controls="theme-panel">
+                <span class="lamp" aria-hidden="true"></span>
+                <span id="theme-label">System</span>
+              </button>
+              <div class="theme-panel" id="theme-panel" hidden>
+                <p class="panel-title">Press lamp</p>
+                <div class="theme-opts" role="group" aria-label="Theme">
+                  <button type="button" data-theme-opt="system" aria-pressed="true">System</button>
+                  <button type="button" data-theme-opt="light" aria-pressed="false">Light</button>
+                  <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
+                  <button type="button" data-theme-opt="scheduled" aria-pressed="false">Shift 07–19</button>
+                </div>
+                <label class="tz-field" for="tz-input">
+                  <span>IANA time zone</span>
+                  <input id="tz-input" type="text" autocomplete="off" spellcheck="false" placeholder="Browser time zone">
+                </label>
+                <p class="tz-note" id="tz-note">Shift prints light from 07:00 to 19:00 in this zone.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="content">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="form-meta">form mc-4180 · continuous stock · one record at a time</p>
+            <h1 id="hero-title">Values,<br>separated.<br><em>Nothing wasted.</em></h1>
+            <p class="lede">A streaming RFC 4180 CSV and TSV codec for MoonBit. Each record lands in one packed buffer and its fields stay slices of it; hard memory guards stop runaway input before a byte is buffered; the same parser survives being fed a chunk at a time.</p>
+            <div class="install-row">
+              <div class="install-slip">
+                <code id="install-cmd"><span class="prompt">$</span> moon add moonbitstack/mooncsv</code>
+                <button class="copy-btn" type="button" data-copy="install-cmd">copy</button>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <a class="btn-stamp" href="playground.html">Open the printer
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg>
+              </a>
+              <a class="link-rule" href="guide.html">Read the guide</a>
+            </div>
+            <ul class="spec-marks">
+              <li><b>RFC 4180</b> strict rows, comments, escapes, CRLF or LF</li>
+              <li><b>Four targets</b> wasm, wasm-gc, js, native — same behavior</li>
+              <li><b>Six refusals</b> each one names its line, column or field</li>
+            </ul>
+          </div>
+
+          <div class="hero-press">
+            <article class="printer" id="mini-printer" data-state="ok" aria-label="Live CSV printer">
+              <div class="printer-head">
+                <span class="led" aria-hidden="true"></span>
+                <span>Line printer · live</span>
+                <span class="printer-status" data-role="status">engine live</span>
+              </div>
+              <label class="sr-only" for="mini-source">Sample CSV text</label>
+              <textarea id="mini-source" class="printer-source scroll" data-role="source" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" rows="7">id,name,score,active
+1,"Ada, Lovelace",98.5,true
+2,"Grace ""Hopper""",97.0,true
+3,"Line
+break",88.25,false</textarea>
+              <div class="printer-out scroll" data-role="printout" aria-live="polite">
+                <p class="empty-note">loading the engine…</p>
+              </div>
+              <div class="printer-foot">
+                <span class="printer-stats" data-role="summary">loading engine</span>
+                <span class="printer-links">
+                  <button class="text-btn" type="button" data-role="sample-toggle">break a quote</button>
+                  <a href="playground.html">Full controls →</a>
+                </span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <div class="tear" aria-hidden="true"><span>fold · tear</span></div>
+
+        <section class="section" aria-labelledby="behaves-title">
+          <div class="section-head">
+            <div>
+              <p class="kicker">what comes off the platen</p>
+              <h2 id="behaves-title">Small surface,<br><em>strict edges.</em></h2>
+            </div>
+            <p class="lede">One root package. No column store, no query planner — only the wire format and the state machine that reads it, with the bounds checked in the order bytes arrive.</p>
+          </div>
+
+          <div class="manifest">
+            <article class="manifest-item">
+              <div class="manifest-no">01</div>
+              <div class="manifest-copy">
+                <h3>Zero-copy <em>row views</em></h3>
+                <p>A <code>ByteRecord</code> packs every field of a record into one contiguous <code>Bytes</code> buffer. <code>get(i)</code> hands back a <code>BytesView</code> into that buffer — no per-cell allocation — and <code>to_string_record()</code> validates UTF-8 only when text is needed.</p>
+              </div>
+              <svg class="diagram" viewBox="0 0 290 92" aria-hidden="true">
+                <text x="0" y="12">one packed payload</text>
+                <rect x="0.5" y="22.5" width="288" height="26" class="d-fill-soft d-stroke"/>
+                <rect x="1" y="23" width="54" height="25" class="d-fill-bar"/>
+                <line x1="55" y1="22" x2="55" y2="49" class="d-stroke"/>
+                <line x1="167" y1="22" x2="167" y2="49" class="d-stroke"/>
+                <text x="27" y="39" text-anchor="middle" class="d-ink">"7"</text>
+                <text x="111" y="39" text-anchor="middle" class="d-ink">"a,b"</text>
+                <text x="228" y="39" text-anchor="middle" class="d-ink">empty</text>
+                <path d="M1 58v8h54v-8" class="d-jade-stroke"/>
+                <text x="2" y="79" class="d-jade">get(0)</text>
+                <path d="M56 58v8h111v-8" class="d-red-stroke"/>
+                <text x="72" y="79" class="d-red">get(1)</text>
+                <path d="M168 58v8h120v-8" class="d-stroke"/>
+                <text x="196" y="79" class="d-muted">get(2) → BytesView</text>
+              </svg>
+            </article>
+
+            <article class="manifest-item">
+              <div class="manifest-no">02</div>
+              <div class="manifest-copy">
+                <h3>Limits stop a field <em>mid-byte</em></h3>
+                <p><code>max_field_bytes</code>, <code>max_record_bytes</code> and <code>max_fields</code> are checked inside <code>push</code> before each byte is buffered. A runaway field raises <code>Exceeded</code> on the byte that crosses the cap, without waiting for a delimiter or a newline.</p>
+              </div>
+              <svg class="diagram" viewBox="0 0 290 92" aria-hidden="true">
+                <text x="0" y="12">max_field_bytes = 5</text>
+                <line x1="6" y1="44" x2="284" y2="44" class="d-stroke"/>
+                <rect x="6" y="40" width="126" height="8" class="d-fill-bar d-stroke"/>
+                <g class="d-stroke">
+                  <line x1="6" y1="32" x2="6" y2="52"/>
+                  <line x1="31" y1="36" x2="31" y2="48"/>
+                  <line x1="56" y1="36" x2="56" y2="48"/>
+                  <line x1="81" y1="36" x2="81" y2="48"/>
+                  <line x1="106" y1="36" x2="106" y2="48"/>
+                  <line x1="132" y1="32" x2="132" y2="52"/>
+                </g>
+                <line x1="132" y1="20" x2="132" y2="60" class="d-red-stroke" stroke-dasharray="3 3"/>
+                <text x="138" y="25" class="d-red">byte 6 arrives</text>
+                <rect x="146" y="37" width="14" height="14" class="d-stroke" stroke-dasharray="2 2"/>
+                <text x="160" y="62" class="d-muted">refused before buffering</text>
+                <text x="6" y="79" class="d-muted">Exceeded(kind="field_bytes", limit=5, got=6)</text>
+              </svg>
+            </article>
+
+            <article class="manifest-item">
+              <div class="manifest-no">03</div>
+              <div class="manifest-copy">
+                <h3>Any slice size, <em>same rows</em></h3>
+                <p><code>StreamReader::push</code> carries quote, escape, comment and CRLF state across calls, so a quoted field split between two chunks reads exactly as it would in one slice. <code>SourceReader</code> uses the same state machine to pull blocks from any <code>@slice.ByteSource</code> in constant memory.</p>
+              </div>
+              <svg class="diagram" viewBox="0 0 290 92" aria-hidden="true">
+                <text x="0" y="12">split anywhere</text>
+                <g class="d-stroke">
+                  <rect x="6" y="22" width="16" height="16" class="d-fill-bar"/>
+                  <rect x="24" y="22" width="16" height="16" class="d-fill-bar"/>
+                  <rect x="42" y="22" width="16" height="16" class="d-fill-bar"/>
+                  <rect x="62" y="22" width="16" height="16" class="d-fill-soft"/>
+                  <rect x="80" y="22" width="16" height="16" class="d-fill-soft"/>
+                  <rect x="100" y="22" width="16" height="16"/>
+                  <rect x="118" y="22" width="16" height="16"/>
+                  <rect x="136" y="22" width="16" height="16"/>
+                  <rect x="154" y="22" width="16" height="16"/>
+                </g>
+                <path d="M6 46v5h54v-5 M62 46v5h36v-5 M100 46v5h70v-5" class="d-dash"/>
+                <path d="M90 58v10m0 0-4-4m4 4 4-4" class="d-red-stroke"/>
+                <rect x="44" y="71" width="186" height="15" class="d-fill-soft d-stroke"/>
+                <text x="137" y="81" text-anchor="middle" class="d-ink">StreamReader::push(chunk)</text>
+              </svg>
+            </article>
+
+            <article class="manifest-item">
+              <div class="manifest-no">04</div>
+              <div class="manifest-copy">
+                <h3>Dialects on a <em>patch</em></h3>
+                <p><code>Dialect::csv()</code>, <code>tsv()</code>, <code>excel()</code> and <code>unix()</code> cover the common shapes. Overlay any field with a <code>DialectPatch</code> through <code>Dialect::merge</code> — delimiter, quote, escape, comment, trimming, arity, header, quote style, terminator and the three ceilings.</p>
+              </div>
+              <div class="dialect-tags" aria-hidden="true">
+                <span class="dialect-tag">csv <b>,</b></span>
+                <span class="dialect-tag">tsv <b>\t</b></span>
+                <span class="dialect-tag">excel <b>\r\n</b></span>
+                <span class="dialect-tag">unix <b>\</b></span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <div class="tear" aria-hidden="true"><span>fold · tear</span></div>
+
+        <section class="carbon" aria-labelledby="carbon-title">
+          <p class="kicker">carbon copy · two calls</p>
+          <h2 id="carbon-title">Read the row.<br><em>Write it back.</em></h2>
+          <p>No builder pattern to assemble. Parse a string into a header and records; write records with a header back to a wire string. The same package does both, with the same dialect record.</p>
+          <div class="carbon-grid">
+            <figure class="code-slip">
+              <div class="slip-bar">
+                <span class="slip-kind">moonbit · read</span>
+                <button class="slip-copy" type="button" data-copy-slip>copy</button>
+              </div>
+              <pre data-lang="moonbit">let (header, rows) = @mooncsv.parse_string(
+  "name,born\nAda,1815\nGrace,1906\n",
+)
+let h = header.unwrap()
+println(rows[1].get_by_name(headers=h, "name").unwrap())</pre>
+            </figure>
+            <figure class="code-slip">
+              <div class="slip-bar">
+                <span class="slip-kind">moonbit · write</span>
+                <button class="slip-copy" type="button" data-copy-slip>copy</button>
+              </div>
+              <pre data-lang="moonbit">let wire = @mooncsv.dumps(
+  [["Ada", "1815"], ["Grace", "1906"]],
+  headers=["name", "born"][:],
+)
+assert_eq(wire, "name,born\nAda,1815\nGrace,1906\n")
+println(wire)</pre>
+            </figure>
+            <figure class="output-slip">
+              <div class="slip-bar">
+                <span class="slip-kind">printed output</span>
+                <button class="slip-copy" type="button" data-copy-slip>copy</button>
+              </div>
+              <pre data-lang="text">Grace</pre>
+            </figure>
+            <figure class="output-slip">
+              <div class="slip-bar">
+                <span class="slip-kind">printed output</span>
+                <button class="slip-copy" type="button" data-copy-slip>copy</button>
+              </div>
+              <pre data-lang="text">name,born
+Ada,1815
+Grace,1906</pre>
+            </figure>
+          </div>
+          <div class="carbon-foot">
+            <div class="install-slip">
+              <code id="install-cmd-2"><span class="prompt">$</span> moon add moonbitstack/mooncsv</code>
+              <button class="copy-btn" type="button" data-copy="install-cmd-2">copy</button>
+            </div>
+            <a class="link-plain" href="guide.html">Guide · seven sections →</a>
+            <a class="link-plain" href="api.html">API reference →</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-foot">
+        <div class="tear" aria-hidden="true"><span>tear here</span></div>
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <img src="assets/logo.svg" alt="" width="34" height="34">
+            <div>
+              <strong>mooncsv</strong>
+              <p>Streaming RFC 4180 CSV and TSV codec with bounded memory guards for MoonBit.</p>
+            </div>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Sheets</p>
+            <a href="index.html">Home</a>
+            <a href="guide.html">Guide</a>
+            <a href="api.html">API</a>
+            <a href="playground.html">Playground</a>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Elsewhere</p>
+            <a href="https://github.com/moonbitstack/mooncsv">GitHub repository</a>
+            <a href="https://mooncakes.io/docs/moonbitstack/mooncsv">Mooncakes</a>
+            <a href="https://moonbitstack.github.io/">MoonBitStack</a>
+          </div>
+        </div>
+        <div class="foot-base">
+          <span>© moonbitstack · Apache-2.0</span>
+          <span>End of form MC-4180</span>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="assets/site.js"></script>
+    <script type="module" src="assets/printer.js"></script>
+  </body>
+</html>
