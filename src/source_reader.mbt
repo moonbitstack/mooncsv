@@ -3,7 +3,9 @@
 
 ///|
 /// Pull-based CSV/TSV reader streaming chunks from any `@slice.ByteSource`
-/// with constant chunk-buffer memory.
+/// with constant chunk-buffer memory. Complete records are returned before
+/// a later CSV parse error, even if a single read contains both. A parse
+/// error ends the stream.
 pub struct SourceReader {
   priv source : &@slice.ByteSource
   priv mut offset : Int64
@@ -12,6 +14,7 @@ pub struct SourceReader {
   priv queue : Array[ByteRecord]
   priv mut qhead : Int32
   priv mut eof : Bool
+  priv mut pending_error : Refused?
 }
 
 ///|
@@ -36,13 +39,25 @@ pub fn SourceReader::from_source(
     queue: [],
     qhead: 0,
     eof: false,
+    pending_error: None,
   }
   sr
 }
 
 ///|
-fn SourceReader::refill(self : SourceReader) -> Bool raise Refused {
+fn SourceReader::refill(
+  self : SourceReader,
+  for_header~ : Bool = false,
+) -> Bool raise Refused {
   while self.qhead >= self.queue.length() && !self.eof {
+    if for_header && self.parser.header_row is Some(_) {
+      break
+    }
+    if self.pending_error is Some(err) {
+      self.pending_error = None
+      self.eof = true
+      raise err
+    }
     self.queue.clear()
     self.qhead = 0
     let got = self.source.read_at(self.offset, self.chunk) catch {
@@ -60,9 +75,10 @@ fn SourceReader::refill(self : SourceReader) -> Bool raise Refused {
     let slice_view = self.chunk.sub(0, end=got) catch {
       err => raise InvalidDialect("slice window failed: \{err}")
     }
-    let recs = self.parser.push(slice_view.to_bytes()[:])
-    for r in recs {
-      self.queue.push(r)
+    // A read may complete several rows before encountering malformed data.
+    // Surface that error only after all earlier rows have been consumed.
+    self.parser.push_into(slice_view.to_bytes()[:], self.queue) catch {
+      err => self.pending_error = Some(err)
     }
   }
   self.qhead < self.queue.length()
@@ -70,7 +86,7 @@ fn SourceReader::refill(self : SourceReader) -> Bool raise Refused {
 
 ///|
 /// Read and decode the header record if configured, or `None` if input is empty or
-/// `has_header` is false.
+/// `has_header` is false. A later row error is deferred to the record reads.
 pub fn SourceReader::headers(
   self : SourceReader,
 ) -> StringRecord? raise Refused {
@@ -78,7 +94,7 @@ pub fn SourceReader::headers(
     return None
   }
   if self.parser.header_row is None {
-    let _ = self.refill()
+    let _ = self.refill(for_header=true)
   }
   match self.parser.headers() {
     Some(h) => Some(h.to_string_record())

@@ -166,6 +166,18 @@ pub fn StreamReader::push(
   chunk : BytesView,
 ) -> Array[ByteRecord] raise Refused {
   let out : Array[ByteRecord] = []
+  self.push_into(chunk, out)
+  out
+}
+
+///|
+/// Append immediately so a pull reader can deliver complete records even
+/// if a later byte in this same read is invalid.
+fn StreamReader::push_into(
+  self : StreamReader,
+  chunk : BytesView,
+  out : Array[ByteRecord],
+) -> Unit raise Refused {
   let len = chunk.length()
   let mut idx = 0
   while idx < len {
@@ -345,7 +357,6 @@ pub fn StreamReader::push(
       self.col_no = self.col_no + 1
     }
   }
-  out
 }
 
 ///|
