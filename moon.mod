@@ -17,10 +17,16 @@ keywords = [
   "csv",
   "tsv",
   "rfc4180",
+  "rfc-4180",
   "streaming",
   "parser",
   "codec",
   "table",
+  "dialect",
+  "reader",
+  "writer",
+  "zero-copy",
+  "bounded-memory",
   "moonbit",
 ]
 
