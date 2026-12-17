@@ -1,0 +1,15 @@
+// The page's engine: mooncsv compiled to JavaScript (ES module). The pages call
+// parse, rewrite and chunked; every CSV decision stays in this repository's code.
+// Build with `moon build --target js --release src/examples/browser`.
+
+import {
+  "moonbitstack/mooncsv" @csv,
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
