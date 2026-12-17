@@ -1,0 +1,7 @@
+// The code the guide prints, run as one program: `moon run src/examples/02-guide`.
+pkgtype(kind: "executable")
+
+import {
+  "moonbitstack/mooncsv",
+  "moonbitstack/moonvar/slice",
+}
