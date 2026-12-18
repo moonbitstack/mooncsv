@@ -124,6 +124,7 @@
               <div class="printer-head">
                 <span class="led" aria-hidden="true"></span>
                 <span>Line printer · live</span>
+                <span class="printer-pos" data-role="cursor" aria-hidden="true">LN 1 · COL 1</span>
                 <span class="printer-status" data-role="status">engine live</span>
               </div>
               <label class="sr-only" for="mini-source">Sample CSV text</label>
@@ -166,7 +167,7 @@ break",88.25,false</textarea>
                 <p>A <code>ByteRecord</code> packs every field of a record into one contiguous <code>Bytes</code> buffer. <code>get(i)</code> hands back a <code>BytesView</code> into that buffer — no per-cell allocation — and <code>to_string_record()</code> validates UTF-8 only when text is needed.</p>
               </div>
               <svg class="diagram" viewBox="0 0 290 92" aria-hidden="true">
-                <text x="0" y="12">one packed payload</text>
+                <text x="2" y="12">one packed payload</text>
                 <rect x="0.5" y="22.5" width="288" height="26" class="d-fill-soft d-stroke"/>
                 <rect x="1" y="23" width="54" height="25" class="d-fill-bar"/>
                 <line x1="55" y1="22" x2="55" y2="49" class="d-stroke"/>
@@ -179,7 +180,7 @@ break",88.25,false</textarea>
                 <path d="M56 58v8h111v-8" class="d-red-stroke"/>
                 <text x="72" y="79" class="d-red">get(1)</text>
                 <path d="M168 58v8h120v-8" class="d-stroke"/>
-                <text x="196" y="79" class="d-muted">get(2) → BytesView</text>
+                <text x="288" y="79" text-anchor="end" class="d-muted">get(2) → BytesView</text>
               </svg>
             </article>
 
@@ -190,7 +191,7 @@ break",88.25,false</textarea>
                 <p><code>max_field_bytes</code>, <code>max_record_bytes</code> and <code>max_fields</code> are checked inside <code>push</code> before each byte is buffered. A runaway field raises <code>Exceeded</code> on the byte that crosses the cap, without waiting for a delimiter or a newline.</p>
               </div>
               <svg class="diagram" viewBox="0 0 290 92" aria-hidden="true">
-                <text x="0" y="12">max_field_bytes = 5</text>
+                <text x="2" y="12">max_field_bytes = 5</text>
                 <line x1="6" y1="44" x2="284" y2="44" class="d-stroke"/>
                 <rect x="6" y="40" width="126" height="8" class="d-fill-bar d-stroke"/>
                 <g class="d-stroke">
@@ -216,7 +217,7 @@ break",88.25,false</textarea>
                 <p><code>StreamReader::push</code> carries quote, escape, comment and CRLF state across calls, so a quoted field split between two chunks reads exactly as it would in one slice. <code>SourceReader</code> uses the same state machine to pull blocks from any <code>@slice.ByteSource</code> in constant memory.</p>
               </div>
               <svg class="diagram" viewBox="0 0 290 92" aria-hidden="true">
-                <text x="0" y="12">split anywhere</text>
+                <text x="2" y="12">split anywhere</text>
                 <g class="d-stroke">
                   <rect x="6" y="22" width="16" height="16" class="d-fill-bar"/>
                   <rect x="24" y="22" width="16" height="16" class="d-fill-bar"/>
@@ -257,9 +258,18 @@ break",88.25,false</textarea>
         <div class="tear" aria-hidden="true"><span>fold · tear</span></div>
 
         <section class="carbon" aria-labelledby="carbon-title">
-          <p class="kicker">carbon copy · two calls</p>
-          <h2 id="carbon-title">Read the row.<br><em>Write it back.</em></h2>
-          <p>No builder pattern to assemble. Parse a string into a header and records; write records with a header back to a wire string. The same package does both, with the same dialect record.</p>
+          <div class="carbon-head">
+            <div class="carbon-head-copy">
+              <p class="kicker">carbon copy · two calls</p>
+              <h2 id="carbon-title">Read the row.<br><em>Write it back.</em></h2>
+              <p>No builder pattern to assemble. Parse a string into a header and records; write records with a header back to a wire string. The same package does both, with the same dialect record.</p>
+            </div>
+            <div class="carbon-stamp" aria-hidden="true">
+              <span class="stamp-top">mooncsv · form mc-4180</span>
+              <span class="stamp-main">Round trip</span>
+              <span class="stamp-bottom">parse → rows → dumps</span>
+            </div>
+          </div>
           <div class="carbon-grid">
             <figure class="code-slip">
               <div class="slip-bar">
@@ -286,14 +296,14 @@ println(wire)</pre>
             </figure>
             <figure class="output-slip">
               <div class="slip-bar">
-                <span class="slip-kind">printed output</span>
+                <span class="slip-kind">printed output · read</span>
                 <button class="slip-copy" type="button" data-copy-slip>copy</button>
               </div>
               <pre data-lang="text">Grace</pre>
             </figure>
             <figure class="output-slip">
               <div class="slip-bar">
-                <span class="slip-kind">printed output</span>
+                <span class="slip-kind">printed output · write</span>
                 <button class="slip-copy" type="button" data-copy-slip>copy</button>
               </div>
               <pre data-lang="text">name,born
@@ -328,6 +338,10 @@ Grace,1906</pre>
             <a href="guide.html">Guide</a>
             <a href="api.html">API</a>
             <a href="playground.html">Playground</a>
+            <a class="back-top" href="#top">
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.5 5 6 1.5 9.5 5"/></svg>
+              Top of form
+            </a>
           </div>
           <div class="foot-col">
             <p class="foot-title">Elsewhere</p>

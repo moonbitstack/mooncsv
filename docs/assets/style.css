@@ -898,9 +898,10 @@ html[data-theme="dark"] .lamp {
 .spec-marks {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 11px 0 0;
+  border-top: 1px solid var(--rule);
   display: grid;
-  gap: 5px;
+  gap: 6px;
   font-size: 10.5px;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -923,6 +924,8 @@ html[data-theme="dark"] .lamp {
 }
 
 .spec-marks b {
+  flex: none;
+  min-width: 7.6em;
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
@@ -990,6 +993,15 @@ html[data-theme="dark"] .lamp {
   background: var(--paper);
 }
 
+.printer[data-state="error"] .printer-status,
+.printer[data-state="error"] .printer-pos {
+  color: color-mix(in srgb, var(--paper) 86%, transparent);
+}
+
+.printer[data-state="error"] .printer-pos {
+  border-left-color: color-mix(in srgb, var(--paper) 52%, transparent);
+}
+
 @keyframes led-pulse {
   0%,
   100% {
@@ -1004,6 +1016,15 @@ html[data-theme="dark"] .lamp {
   margin-left: auto;
   color: color-mix(in srgb, var(--paper) 68%, transparent);
   letter-spacing: 0.1em;
+}
+
+.printer-pos {
+  padding-left: 10px;
+  border-left: 1px dashed color-mix(in srgb, var(--paper) 40%, transparent);
+  color: color-mix(in srgb, var(--paper) 60%, transparent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
 }
 
 .printer-source {
@@ -1033,6 +1054,19 @@ html[data-theme="dark"] .lamp {
 
 .printer-source:focus {
   background-color: var(--bar-soft);
+}
+
+.printer-source::-webkit-resizer,
+.editor::-webkit-resizer {
+  background-color: transparent;
+  background-image: linear-gradient(
+    135deg,
+    transparent 0 46%,
+    var(--ink-3) 46% 53%,
+    transparent 53% 63%,
+    var(--ink-3) 63% 70%,
+    transparent 70%
+  );
 }
 
 .printer-out {
@@ -1076,6 +1110,11 @@ html[data-theme="dark"] .lamp {
   border-bottom: 1px solid var(--ink);
 }
 
+.printer-links a:hover {
+  color: var(--ledger-red);
+  border-color: var(--ledger-red);
+}
+
 .text-btn {
   padding: 0;
   border: 0;
@@ -1092,7 +1131,7 @@ html[data-theme="dark"] .lamp {
 
 .text-btn:hover {
   color: var(--ledger-red);
-  border-color: var(--ledger-red);
+  border-bottom-color: var(--ledger-red);
 }
 
 /* ---------- Printout table ---------- */
@@ -1398,16 +1437,17 @@ html[data-theme="dark"] .lamp {
 
 .diagram text {
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   fill: var(--ink-2);
 }
 
 .diagram .d-muted {
+  font-size: 8.5px;
   fill: var(--ink-3);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-transform: none;
   font-weight: 400;
 }
@@ -1435,7 +1475,7 @@ html[data-theme="dark"] .lamp {
 .diagram .d-stroke {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 1;
+  stroke-width: 1.15;
 }
 
 .diagram .d-stroke-strong {
@@ -1482,15 +1522,15 @@ html[data-theme="dark"] .lamp {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 5px;
-  font-size: 8px;
+  gap: 6px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--ink-3);
 }
 
 .dialect-flow span {
-  padding: 2px 5px;
+  padding: 3px 6px;
   border: 1px solid var(--rule-strong);
   background: var(--paper-hi);
   color: var(--ink-2);
@@ -1504,12 +1544,12 @@ html[data-theme="dark"] .lamp {
 .dialect-tag {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 5px 8px;
+  gap: 7px;
+  padding: 5px 9px;
   border: 1px solid var(--ink);
   background: var(--paper-hi);
   box-shadow: 2px 2px 0 var(--stack);
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1518,10 +1558,77 @@ html[data-theme="dark"] .lamp {
 
 .dialect-tag b {
   color: var(--ledger-red);
-  font-size: 11px;
+  font-size: 11.5px;
 }
 
 /* ---------- Carbon band ---------- */
+
+.carbon-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px 30px;
+}
+
+.carbon-head-copy {
+  min-width: 0;
+}
+
+.carbon-stamp {
+  position: relative;
+  justify-self: end;
+  align-self: start;
+  width: 220px;
+  margin: 10px 12px 0 0;
+  padding: 14px 18px 13px;
+  border: 2px solid #e7ad5c;
+  background: color-mix(in srgb, #e7ad5c 5%, transparent);
+  box-shadow:
+    0 0 0 1px #14211b,
+    inset 0 0 0 1px #14211b;
+  color: #e7ad5c;
+  text-align: center;
+  transform: rotate(-4deg);
+}
+
+.carbon-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, #e7ad5c 72%, transparent);
+  pointer-events: none;
+}
+
+.stamp-top,
+.stamp-bottom {
+  display: block;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.stamp-main {
+  display: block;
+  margin: 7px 0 6px;
+  padding: 7px 0 6px;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 600;
+  font-variation-settings: "opsz" 72, "SOFT" 40, "WONK" 0;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stamp-bottom {
+  color: color-mix(in srgb, #e7ad5c 86%, transparent);
+  letter-spacing: 0.1em;
+}
 
 .carbon {
   margin: clamp(20px, 3.6vw, 38px) 0;
@@ -1538,6 +1645,10 @@ html[data-theme="dark"] .lamp {
   inset: 8px;
   border: 1px dashed color-mix(in srgb, var(--paper) 24%, transparent);
   pointer-events: none;
+}
+
+.carbon :focus-visible {
+  outline-color: #e7ad5c;
 }
 
 .carbon .kicker {
@@ -2802,6 +2913,23 @@ html[data-theme="dark"] .lamp {
   color: var(--ledger-red);
 }
 
+.foot-col a.back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.foot-col a.back-top svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  flex: none;
+}
+
 .foot-base {
   display: flex;
   flex-wrap: wrap;
@@ -3162,6 +3290,10 @@ html[data-theme="dark"] .lamp {
     font-size: 8.5px;
   }
 
+  .printer-pos {
+    display: none;
+  }
+
   .printout {
     font-size: 10.5px;
   }
@@ -3190,6 +3322,17 @@ html[data-theme="dark"] .lamp {
 
   .carbon-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carbon-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carbon-stamp {
+    justify-self: start;
+    width: 204px;
+    margin: 6px 0 2px 6px;
+    transform: rotate(-2.5deg);
   }
 
   .code-slip pre {

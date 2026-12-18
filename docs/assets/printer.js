@@ -275,6 +275,7 @@
     var out = printer.querySelector('[data-role="printout"]');
     var summary = printer.querySelector('[data-role="summary"]');
     var status = printer.querySelector('[data-role="status"]');
+    var cursor = printer.querySelector('[data-role="cursor"]');
     var toggle = printer.querySelector('[data-role="sample-toggle"]');
     var clean = source.value;
     var broken = 'id,name\n1,Ada\n2,Grace "Hopper"\n';
@@ -286,7 +287,16 @@
       if (status) status.textContent = state === "error" ? "paper jam" : "engine live";
     }
 
+    function showCursor() {
+      if (!cursor) return;
+      var before = source.value.slice(0, source.selectionStart || 0);
+      var lines = before.split("\n");
+      cursor.textContent =
+        "LN " + lines.length + " · COL " + (lines[lines.length - 1].length + 1);
+    }
+
     function update() {
+      showCursor();
       loadEngine().then(
         function (engine) {
           var result;
@@ -311,6 +321,9 @@
     }
 
     source.addEventListener("input", update);
+    source.addEventListener("keyup", showCursor);
+    source.addEventListener("click", showCursor);
+    source.addEventListener("select", showCursor);
     if (toggle) {
       toggle.addEventListener("click", function () {
         showingBroken = !showingBroken;

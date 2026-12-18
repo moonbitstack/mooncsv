@@ -169,6 +169,10 @@ def check_css(errors):
         "-webkit-user-drag: none",
         "prefers-reduced-motion: reduce",
         "::-webkit-scrollbar",
+        "carbon-stamp",
+        "printer-pos",
+        "back-top",
+        "webkit-resizer",
     ):
         if needle not in css:
             errors.append(f"style.css: missing {needle!r}")
@@ -267,6 +271,11 @@ def check_pages(errors):
         blocks = re.findall(r'<pre[^>]*data-lang="moonbit"', index_raw)
         if len(blocks) < 2:
             errors.append("index.html: expected at least two compilable snippets")
+        for needle in ('data-role="cursor"', 'class="carbon-stamp"', 'class="back-top"', 'class="printer-pos"'):
+            if needle not in index_raw:
+                errors.append(f"index.html: missing {needle}")
+        if index_raw.count('class="carbon-stamp"') != 1:
+            errors.append("index.html: expected exactly one round-trip stamp")
 
     guide_doc, guide_raw = docs.get("guide.html", (None, ""))
     if guide_doc:
@@ -355,7 +364,7 @@ def check_scripts(errors):
             errors.append(f"site.js: missing {needle!r}")
     if "innerHTML" in site or "innerHTML" in printer:
         errors.append("scripts: innerHTML is banned; build nodes with textContent")
-    for needle in ("engine/mooncsv.js", "engine.parse(", "engine.rewrite(", "engine.chunked(", "jam-line", "rewrite-meta", "source-count", "pulse"):
+    for needle in ("engine/mooncsv.js", "engine.parse(", "engine.rewrite(", "engine.chunked(", "jam-line", "rewrite-meta", "source-count", "pulse", "showCursor", 'data-role="cursor"'):
         if needle not in printer:
             errors.append(f"printer.js: missing {needle!r}")
     for needle in ('#export_name("parse")', '#export_name("rewrite")', '#export_name("chunked")'):
