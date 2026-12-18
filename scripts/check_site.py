@@ -91,10 +91,43 @@ def check_logo(errors):
     paths = list(root.iter(f"{ns}path"))
     if not paths:
         errors.append("logo.svg: no paths drawn")
-    if not any(re.search(r"[CcQqSsTt]", p.get("d", "")) for p in paths):
-        errors.append("logo.svg: the mark has no curved path")
-    if any(True for _ in root.iter(f"{ns}rect")):
-        errors.append("logo.svg: a rigid box container sneaked into the mark")
+    if not any("M16 5h23l12 12" in p.get("d", "") for p in paths):
+        errors.append("logo.svg: missing the codec-family page silhouette")
+    if not any("M39 5v9" in p.get("d", "") for p in paths):
+        errors.append("logo.svg: missing the folded page corner")
+    if not any("M21 16h14M21 22h22" in p.get("d", "") for p in paths):
+        errors.append("logo.svg: missing the two printed guide lines")
+    rects = list(root.iter(f"{ns}rect"))
+    if not any(r.get("rx") == "5" and r.get("width") == "54" and r.get("height") == "21" for r in rects):
+        errors.append("logo.svg: missing the family ribbon band")
+    for r in rects:
+        try:
+            if float(r.get("width", "0")) >= 60 and float(r.get("height", "0")) >= 60:
+                errors.append("logo.svg: a rigid square container sneaked into the mark")
+        except ValueError:
+            pass
+    if not any("".join(t.itertext()).strip() == "CSV" for t in root.iter(f"{ns}text")):
+        errors.append("logo.svg: missing the CSV band label")
+
+    fav = ASSETS / "favicon.svg"
+    if not fav.exists():
+        errors.append("favicon.svg: missing")
+        return
+    try:
+        froot = ET.parse(fav).getroot()
+    except ET.ParseError as bad:
+        errors.append(f"favicon.svg: not well formed ({bad})")
+        return
+    if froot.get("viewBox") != "0 0 64 64":
+        errors.append("favicon.svg: expected a 64 x 64 viewBox")
+    if froot.find(f"{ns}title") is None:
+        errors.append("favicon.svg: missing a title")
+    if not any("M16 5h23l12 12" in p.get("d", "") for p in froot.iter(f"{ns}path")):
+        errors.append("favicon.svg: missing the codec-family page silhouette")
+    if not any(r.get("rx") == "5" and r.get("width") == "58" and r.get("height") == "22" for r in froot.iter(f"{ns}rect")):
+        errors.append("favicon.svg: missing the full-width family ribbon band")
+    if not any("".join(t.itertext()).strip() == "CSV" for t in froot.iter(f"{ns}text")):
+        errors.append("favicon.svg: missing the CSV band label")
 
 
 def check_css(errors):
@@ -171,6 +204,8 @@ def check_pages(errors):
             errors.append(f"{name}: favicon is not an SVG data URI")
         if "href='data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"" not in raw:
             errors.append(f"{name}: favicon data URI needs single quotes and xmlns")
+        if "M16 5h23l12 12" not in raw or ">CSV</text>" not in raw:
+            errors.append(f"{name}: favicon is not the family CSV mark")
         if not any(t == "script" and a.get("type") == "module" and a.get("src") == "assets/site.js" for t, a in doc.tags):
             errors.append(f"{name}: site.js is not loaded as a module")
         if not any(t == "main" and a.get("id") == "content" for t, a in doc.tags):
