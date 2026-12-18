@@ -21,6 +21,14 @@
     return node;
   }
 
+  function byteLength(text) {
+    try {
+      return new TextEncoder().encode(text).length;
+    } catch (err) {
+      return text.length;
+    }
+  }
+
   function engineNotice(container, reason) {
     var box = el("div", "engine-error");
     var head = el("b", "", "The engine did not load. ");
@@ -170,7 +178,10 @@
       th.appendChild(el("span", "col-name", name === "" ? "Column " + letter : name));
       th.appendChild(el("span", "col-letter", "COL " + letter));
       var type = types[c] || "text";
-      th.appendChild(el("span", "type-chip", type)).setAttribute("data-type", type);
+      var chip = el("span", "type-chip", type);
+      chip.setAttribute("data-type", type);
+      chip.title = "Type probed from the parsed fields";
+      th.appendChild(chip);
       headRow.appendChild(th);
     }
     thead.appendChild(headRow);
@@ -194,7 +205,9 @@
         var td = el("td");
         var value = f < row.fields.length ? row.fields[f] : "";
         if (value === "") {
-          td.appendChild(el("span", "cell-empty", "—"));
+          var empty = el("span", "cell-empty", "—");
+          empty.title = "Empty field";
+          td.appendChild(empty);
         } else {
           td.appendChild(el("span", "cell-value", value));
         }
@@ -202,7 +215,9 @@
           var span = f < row.spans.length ? row.spans[f] : [0, 0];
           var start = span[0];
           var end = start + span[1];
-          td.appendChild(el("span", "span-tag", "[" + start + ".." + end + ")"));
+          var spanTag = el("span", "span-tag", "[" + start + ".." + end + ")");
+          spanTag.title = "Byte offsets inside the packed record payload";
+          td.appendChild(spanTag);
         }
         tr.appendChild(td);
       }
@@ -214,6 +229,10 @@
   }
 
   function renderResult(container, result, source, options, stateSink, summarySink) {
+    var scrollTop = container.scrollTop;
+    var scrollLeft = container.scrollLeft;
+    var oldWrap = container.querySelector(".table-wrap");
+    var wrapLeft = oldWrap ? oldWrap.scrollLeft : 0;
     container.textContent = "";
     if (result.ok) {
       if (stateSink) stateSink("ok");
@@ -241,6 +260,10 @@
         summarySink(result.error.code + " · " + at);
       }
     }
+    container.scrollTop = scrollTop;
+    container.scrollLeft = scrollLeft;
+    var newWrap = container.querySelector(".table-wrap");
+    if (newWrap) newWrap.scrollLeft = wrapLeft;
   }
 
   /* ---------- home specimen ---------- */
@@ -395,12 +418,14 @@
       maxRecord: document.getElementById("opt-max-record"),
       maxFields: document.getElementById("opt-max-fields"),
     };
+    var sourceCount = rootBox.querySelector('[data-role="source-count"]');
     var chunkSize = document.getElementById("chunk-size");
     var chunkResult = rootBox.querySelector('[data-role="chunk-result"]');
     var chunkPulse = rootBox.querySelector('[data-role="chunk-pulse"]');
     var writeQuote = document.getElementById("write-quote");
     var writeTerm = document.getElementById("write-term");
     var rewriteOut = rootBox.querySelector('[data-role="rewrite-out"]');
+    var rewriteMeta = rootBox.querySelector('[data-role="rewrite-meta"]');
 
     var activePreset = "csv";
     var spans = spansToggle ? spansToggle.checked : true;
@@ -439,11 +464,32 @@
 
     function syncGutter() {
       var lines = source.value.split("\n");
-      var text = "";
-      for (var i = 0; i < lines.length; i += 1) {
-        text += String(i + 1) + (i === lines.length - 1 ? "" : "\n");
+      if (gutter) {
+        gutter.textContent = "";
+        for (var i = 0; i < lines.length; i += 1) {
+          var mark = document.createElement("span");
+          mark.className = "gline";
+          mark.textContent = String(i + 1);
+          gutter.appendChild(mark);
+        }
+        gutter.scrollTop = source.scrollTop;
       }
-      if (gutter) gutter.textContent = text;
+      if (sourceCount) {
+        sourceCount.textContent =
+          lines.length +
+          (lines.length === 1 ? " line" : " lines") +
+          " · " +
+          byteLength(source.value) +
+          " B";
+      }
+    }
+
+    function markGutterError(errorLine) {
+      if (!gutter) return;
+      var marks = gutter.children;
+      for (var i = 0; i < marks.length; i += 1) {
+        marks[i].classList.toggle("jam-line", errorLine === i + 1);
+      }
     }
 
     function updateChunk(engine, optionsJson) {
@@ -478,13 +524,25 @@
       chunkResult.appendChild(verdict);
       if (chunkPulse && data.emissions && data.emissions.length) {
         var buckets = Math.min(data.emissions.length, 120);
+        var bucketHits = [];
+        var maxHits = 1;
         for (var b = 0; b < buckets; b += 1) {
           var from = Math.floor((b * data.emissions.length) / buckets);
           var to = Math.floor(((b + 1) * data.emissions.length) / buckets);
           var hits = 0;
           for (var k = from; k < to; k += 1) hits += data.emissions[k];
-          var bar = el("span", hits > 0 ? "hit" : "");
-          bar.title = hits + " record" + (hits === 1 ? "" : "s") + " emitted";
+          bucketHits.push(hits);
+          if (hits > maxHits) maxHits = hits;
+        }
+        for (var b2 = 0; b2 < bucketHits.length; b2 += 1) {
+          var count = bucketHits[b2];
+          var bar = el("span", count > 0 ? "hit" : "");
+          bar.style.height =
+            count > 0
+              ? Math.round(7 + (count / maxHits) * 22) + "px"
+              : "3px";
+          bar.title =
+            count + " record" + (count === 1 ? "" : "s") + " completed";
           chunkPulse.appendChild(bar);
         }
       }
@@ -503,18 +561,37 @@
         );
       } catch (err) {
         rewriteOut.textContent = String(err);
+        if (rewriteMeta) {
+          rewriteMeta.classList.add("bad");
+          rewriteMeta.textContent = "refused · engine error";
+        }
         return;
       }
       if (data.ok) {
         rewriteOut.textContent = data.text;
+        if (rewriteMeta) {
+          rewriteMeta.classList.remove("bad");
+          rewriteMeta.textContent =
+            byteLength(data.text) +
+            " bytes · " +
+            (writeTerm.value === "crlf" ? "CRLF" : "LF") +
+            " ending · " +
+            writeQuote.value;
+        }
       } else {
         rewriteOut.textContent =
           (data.error.code || "Refused") + ": " + (data.error.message || "");
+        if (rewriteMeta) {
+          rewriteMeta.classList.add("bad");
+          rewriteMeta.textContent =
+            "refused · " + (data.error.code || "error");
+        }
       }
     }
 
     function update() {
       syncGutter();
+      markGutterError(null);
       loadEngine().then(
         function (engine) {
           var options = readOptions();
@@ -539,6 +616,7 @@
               if (summary) summary.textContent = text;
             }
           );
+          markGutterError(result.ok ? null : result.error.line || null);
           updateChunk(engine, optionsJson);
           updateRewrite(engine, optionsJson);
         },
@@ -547,8 +625,32 @@
           engineNotice(printout, String(err));
           if (chunkResult) chunkResult.textContent = "engine missing";
           if (rewriteOut) rewriteOut.textContent = "engine missing";
+          if (rewriteMeta) {
+            rewriteMeta.classList.add("bad");
+            rewriteMeta.textContent = "engine missing";
+          }
         }
       );
+    }
+
+    function setPresetPressed(name) {
+      for (var i = 0; i < presetButtons.length; i += 1) {
+        presetButtons[i].setAttribute(
+          "aria-pressed",
+          presetButtons[i].getAttribute("data-preset") === name ? "true" : "false"
+        );
+      }
+    }
+
+    function setSamplePressed(name) {
+      for (var i = 0; i < sampleButtons.length; i += 1) {
+        sampleButtons[i].setAttribute(
+          "aria-pressed",
+          sampleButtons[i].getAttribute("data-sample") === name
+            ? "true"
+            : "false"
+        );
+      }
     }
 
     function applyPreset(name) {
@@ -564,12 +666,7 @@
       inputs.strict.checked = preset.strict;
       inputs.header.checked = preset.header;
       writeTerm.value = preset.writeTerm;
-      for (var i = 0; i < presetButtons.length; i += 1) {
-        presetButtons[i].setAttribute(
-          "aria-pressed",
-          presetButtons[i].getAttribute("data-preset") === name ? "true" : "false"
-        );
-      }
+      setPresetPressed(name);
     }
 
     function resetGuards() {
@@ -589,6 +686,7 @@
         inputs.maxRecord.value = "48";
         inputs.maxFields.value = "4";
       }
+      setSamplePressed(name);
       update();
     }
 
@@ -604,14 +702,28 @@
       });
     }
 
-    rootBox.addEventListener("input", function (event) {
-      if (event.target === spansToggle) return;
+    function onControlChange(event) {
+      var target = event.target;
+      if (target === spansToggle) return;
+      if (target === source) {
+        setSamplePressed(null);
+      } else if (
+        target === inputs.delimiter ||
+        target === inputs.quote ||
+        target === inputs.escape ||
+        target === inputs.comment ||
+        target === inputs.header ||
+        target === inputs.doubleQuote ||
+        target === inputs.trim ||
+        target === inputs.strict
+      ) {
+        setPresetPressed(null);
+      }
       update();
-    });
-    rootBox.addEventListener("change", function (event) {
-      if (event.target === spansToggle) return;
-      update();
-    });
+    }
+
+    rootBox.addEventListener("input", onControlChange);
+    rootBox.addEventListener("change", onControlChange);
     if (spansToggle) {
       spansToggle.addEventListener("change", function () {
         spans = spansToggle.checked;
@@ -625,6 +737,7 @@
 
     source.value = SAMPLES.people;
     applyPreset("csv");
+    setSamplePressed("people");
     update();
   }
 

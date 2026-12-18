@@ -30,11 +30,14 @@ class Doc(HTMLParser):
         self.tags = []
         self.text = []
         self.ids = {}
+        self.duplicate_ids = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.tags.append((tag, attrs))
         if "id" in attrs:
+            if attrs["id"] in self.ids:
+                self.duplicate_ids.append(attrs["id"])
             self.ids[attrs["id"]] = (tag, attrs)
 
     def handle_data(self, data):
@@ -183,6 +186,8 @@ def check_pages(errors):
         raw = path.read_text(encoding="utf-8")
         doc = parse(path)
         docs[name] = (doc, raw)
+        if doc.duplicate_ids:
+            errors.append(f"{name}: duplicate ids {sorted(set(doc.duplicate_ids))[:5]}")
         def has(tag, **want):
             return any(t == tag and all(a.get(k) == v for k, v in want.items()) for t, a in doc.tags)
         if not has("html", lang="en"):
@@ -225,9 +230,11 @@ def check_pages(errors):
             errors.append(f"{name}: nav needs four entries")
         if len(current) != 1 or current[0].get("href") != name:
             errors.append(f"{name}: exactly one nav entry should mark aria-current")
-        for need in ("theme-trigger", "theme-panel", "theme-label", "tz-input", "tz-note"):
+        for need in ("theme-trigger", "theme-panel", "theme-label", "theme-state", "tz-input", "tz-note"):
             if need not in doc.ids:
                 errors.append(f"{name}: #{need} is missing")
+        if 'class="colophon"' not in raw:
+            errors.append(f"{name}: footer colophon strip is missing")
         modes = {a.get("data-theme-opt") for t, a in doc.tags if t == "button" and a.get("data-theme-opt")}
         if modes != THEME_MODES:
             errors.append(f"{name}: theme options are {sorted(modes)}")
@@ -276,9 +283,12 @@ def check_pages(errors):
 
     api_doc, api_raw = docs.get("api.html", (None, ""))
     if api_doc:
-        for marker in ("API_META", "API_NAV", "API_BODY"):
+        for marker in ("API_META", "API_COUNT", "API_NAV", "API_BODY"):
             if marker in api_raw:
                 errors.append(f"api.html: unexpanded template marker {marker}")
+        for need in ("api-filter", "api-count"):
+            if need not in api_doc.ids:
+                errors.append(f"api.html: #{need} is missing")
         mod = (ROOT / "moon.mod").read_text(encoding="utf-8")
         version = re.search(r'^version\s*=\s*"([^"]+)"', mod, re.M).group(1)
         if f"version <b>{html.escape(version)}</b>" not in api_raw:
@@ -327,6 +337,9 @@ def check_pages(errors):
         for sample in ("people", "ragged", "quote", "guard"):
             if f'data-sample="{sample}"' not in play_raw:
                 errors.append(f"playground.html: missing {sample} sample")
+        for needle in ('data-role="source-count"', 'data-role="rewrite-meta"', 'class="pulse-legend"', 'aria-pressed="true"'):
+            if needle not in play_raw:
+                errors.append(f"playground.html: missing {needle}")
     return docs
 
 
@@ -337,12 +350,12 @@ def check_scripts(errors):
     pkg = (ROOT / "src" / "examples" / "browser" / "moon.pkg").read_text(encoding="utf-8")
     if "localStorage" in site or "localStorage" in printer:
         errors.append("scripts: use sessionStorage, not localStorage")
-    for needle in ("sessionStorage", "scheduled", "Intl.DateTimeFormat", "timeZone", "hour >= 7 && hour < 19", "dragstart", "preventDefault", "ctrlKey", "metaKey", "getSelection"):
+    for needle in ("sessionStorage", "scheduled", "Intl.DateTimeFormat", "timeZone", "hour >= 7 && hour < 19", "dragstart", "preventDefault", "ctrlKey", "metaKey", "getSelection", "api-filter", "theme-state", 'setAttribute("aria-current", "location")'):
         if needle not in site:
             errors.append(f"site.js: missing {needle!r}")
     if "innerHTML" in site or "innerHTML" in printer:
         errors.append("scripts: innerHTML is banned; build nodes with textContent")
-    for needle in ("engine/mooncsv.js", "engine.parse(", "engine.rewrite(", "engine.chunked("):
+    for needle in ("engine/mooncsv.js", "engine.parse(", "engine.rewrite(", "engine.chunked(", "jam-line", "rewrite-meta", "source-count", "pulse"):
         if needle not in printer:
             errors.append(f"printer.js: missing {needle!r}")
     for needle in ('#export_name("parse")', '#export_name("rewrite")', '#export_name("chunked")'):

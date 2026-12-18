@@ -82,6 +82,7 @@
                   <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
                   <button type="button" data-theme-opt="scheduled" aria-pressed="false">Shift 07–19</button>
                 </div>
+                <p class="theme-state"><span>Printing</span><b id="theme-state">Light</b></p>
                 <label class="tz-field" for="tz-input">
                   <span>IANA time zone</span>
                   <input id="tz-input" type="text" autocomplete="off" spellcheck="false" placeholder="Browser time zone">
@@ -111,6 +112,11 @@
         <div class="api-layout">
           <aside class="api-side" aria-label="API index">
             <p class="side-title">On this sheet</p>
+            <label class="api-filter" for="api-filter">
+              <span class="sr-only">Filter API entries</span>
+              <input id="api-filter" type="text" placeholder="filter entries (/)" title="Type to filter entries; press / to focus and Esc to clear" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="api-count" id="api-count" aria-live="polite">54 entries</p>
             <div class="api-nav-group">
   <a href="#group-functions">Functions</a>
   <a class="sub" href="#fn-dumps">dumps</a>
@@ -123,7 +129,7 @@
   <a class="sub" href="#impl-impl-show-for-refused">impl Show for Refused</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-byterecord">ByteRecord</a>
+  <a href="#group-byterecord">ByteRecord</a>
     <a class="sub" href="#method-byterecord-empty">ByteRecord::empty</a>
     <a class="sub" href="#method-byterecord-from-fields">ByteRecord::from_fields</a>
     <a class="sub" href="#method-byterecord-get">ByteRecord::get</a>
@@ -134,7 +140,7 @@
     <a class="sub" href="#method-byterecord-to-string-record">ByteRecord::to_string_record</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-dialect">Dialect</a>
+  <a href="#group-dialect">Dialect</a>
     <a class="sub" href="#method-dialect-csv">Dialect::csv</a>
     <a class="sub" href="#method-dialect-excel">Dialect::excel</a>
     <a class="sub" href="#method-dialect-merge">Dialect::merge</a>
@@ -143,21 +149,21 @@
     <a class="sub" href="#method-dialect-validate">Dialect::validate</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-dialectpatch">DialectPatch</a>
+  <a href="#group-dialectpatch">DialectPatch</a>
     <a class="sub" href="#method-dialectpatch-empty">DialectPatch::empty</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-quotestyle">QuoteStyle</a>
+  <a href="#group-quotestyle">QuoteStyle</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-sourcereader">SourceReader</a>
+  <a href="#group-sourcereader">SourceReader</a>
     <a class="sub" href="#method-sourcereader-from-source">SourceReader::from_source</a>
     <a class="sub" href="#method-sourcereader-headers">SourceReader::headers</a>
     <a class="sub" href="#method-sourcereader-next-byte-record">SourceReader::next_byte_record</a>
     <a class="sub" href="#method-sourcereader-next-record">SourceReader::next_record</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-streamreader">StreamReader</a>
+  <a href="#group-streamreader">StreamReader</a>
     <a class="sub" href="#method-streamreader-finish">StreamReader::finish</a>
     <a class="sub" href="#method-streamreader-headers">StreamReader::headers</a>
     <a class="sub" href="#method-streamreader-line">StreamReader::line</a>
@@ -165,7 +171,7 @@
     <a class="sub" href="#method-streamreader-push">StreamReader::push</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-stringrecord">StringRecord</a>
+  <a href="#group-stringrecord">StringRecord</a>
     <a class="sub" href="#method-stringrecord-fields">StringRecord::fields</a>
     <a class="sub" href="#method-stringrecord-get">StringRecord::get</a>
     <a class="sub" href="#method-stringrecord-get-by-name">StringRecord::get_by_name</a>
@@ -175,10 +181,10 @@
     <a class="sub" href="#method-stringrecord-of">StringRecord::of</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-terminator">Terminator</a>
+  <a href="#group-terminator">Terminator</a>
 </div>
 <div class="api-nav-group">
-  <a href="#type-writer">Writer</a>
+  <a href="#group-writer">Writer</a>
     <a class="sub" href="#method-writer-new">Writer::new</a>
     <a class="sub" href="#method-writer-to-bytes">Writer::to_bytes</a>
     <a class="sub" href="#method-writer-to-string">Writer::to_string</a>
@@ -254,7 +260,7 @@
   <pre class="api-sig" data-nocheck>pub impl Show for Refused</pre>
 </article>
 </section>
-<section class="api-group" id="type-byterecord">
+<section class="api-group" id="group-byterecord">
   <div class="api-group-head"><h2>ByteRecord</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-byterecord">
   <div class="api-item-head">
@@ -331,7 +337,7 @@
   <p class="api-doc">Decode every field as strict UTF-8 into a <code>StringRecord</code>.</p>
 </article>
 </section>
-<section class="api-group" id="type-dialect">
+<section class="api-group" id="group-dialect">
   <div class="api-group-head"><h2>Dialect</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-dialect">
   <div class="api-item-head">
@@ -404,7 +410,7 @@
   <p class="api-doc">Validate delimiter, quote, comment, and resource ceiling invariants.</p>
 </article>
 </section>
-<section class="api-group" id="type-dialectpatch">
+<section class="api-group" id="group-dialectpatch">
   <div class="api-group-head"><h2>DialectPatch</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-dialectpatch">
   <div class="api-item-head">
@@ -437,7 +443,7 @@
   <p class="api-doc">Empty <code>DialectPatch</code> overriding nothing.</p>
 </article>
 </section>
-<section class="api-group" id="type-quotestyle">
+<section class="api-group" id="group-quotestyle">
   <div class="api-group-head"><h2>QuoteStyle</h2><span class="api-kind">enum</span></div>
 <article class="api-item" id="type-quotestyle">
   <div class="api-item-head">
@@ -459,7 +465,7 @@
   </ul>
 </article>
 </section>
-<section class="api-group" id="type-sourcereader">
+<section class="api-group" id="group-sourcereader">
   <div class="api-group-head"><h2>SourceReader</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-sourcereader">
   <div class="api-item-head">
@@ -504,7 +510,7 @@
   <p class="api-doc">Pull and UTF-8 decode the next <code>StringRecord</code>, returning <code>None</code> at EOF.</p>
 </article>
 </section>
-<section class="api-group" id="type-streamreader">
+<section class="api-group" id="group-streamreader">
   <div class="api-group-head"><h2>StreamReader</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-streamreader">
   <div class="api-item-head">
@@ -557,7 +563,7 @@
   <p class="api-doc">Feed an arbitrary slice of bytes (even 1 byte at a time) and return any completed <code>ByteRecord</code> rows.</p>
 </article>
 </section>
-<section class="api-group" id="type-stringrecord">
+<section class="api-group" id="group-stringrecord">
   <div class="api-group-head"><h2>StringRecord</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-stringrecord">
   <div class="api-item-head">
@@ -626,7 +632,7 @@
   <p class="api-doc">Construct a <code>StringRecord</code> from string slices.</p>
 </article>
 </section>
-<section class="api-group" id="type-terminator">
+<section class="api-group" id="group-terminator">
   <div class="api-group-head"><h2>Terminator</h2><span class="api-kind">enum</span></div>
 <article class="api-item" id="type-terminator">
   <div class="api-item-head">
@@ -644,7 +650,7 @@
   </ul>
 </article>
 </section>
-<section class="api-group" id="type-writer">
+<section class="api-group" id="group-writer">
   <div class="api-group-head"><h2>Writer</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-writer">
   <div class="api-item-head">
@@ -755,6 +761,13 @@
             <a href="https://mooncakes.io/docs/moonbitstack/mooncsv">Mooncakes</a>
             <a href="https://moonbitstack.github.io/">MoonBitStack</a>
           </div>
+        </div>
+        <div class="colophon" aria-hidden="true">
+          <span>Set in Fraunces &amp; Courier Prime · continuous stock</span>
+          <span class="colophon-marks">
+            <span class="ink-strip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <svg class="reg-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v7M12 16v7M1 12h7M16 12h7"/></svg>
+          </span>
         </div>
         <div class="foot-base">
           <span>© moonbitstack · Apache-2.0</span>

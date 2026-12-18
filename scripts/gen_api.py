@@ -247,7 +247,7 @@ def build_groups(entries, docs, variants):
             if item["kind"] in ("struct", "enum", "error", "trait"):
                 group = {
                     "owner": item["name"],
-                    "anchor": "type-" + slug(item["name"]),
+                    "anchor": "group-" + slug(item["name"]),
                     "type": item,
                     "members": [],
                 }
@@ -258,7 +258,7 @@ def build_groups(entries, docs, variants):
                 if owner not in by_owner:
                     group = {
                         "owner": owner,
-                        "anchor": "type-" + slug(owner),
+                        "anchor": "group-" + slug(owner),
                         "type": None,
                         "members": [],
                     }
@@ -394,6 +394,7 @@ def render(groups, docs, meta_name, version):
     )
     template = TEMPLATE.read_text(encoding="utf-8")
     page = template.replace("<!-- API_META -->", meta)
+    page = page.replace("<!-- API_COUNT -->", f"{total} entries")
     page = page.replace("<!-- API_NAV -->", "\n".join(nav_parts))
     page = page.replace("<!-- API_BODY -->", "\n".join(body_parts))
     return page, total, missing

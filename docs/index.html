@@ -82,6 +82,7 @@
                   <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
                   <button type="button" data-theme-opt="scheduled" aria-pressed="false">Shift 07–19</button>
                 </div>
+                <p class="theme-state"><span>Printing</span><b id="theme-state">Light</b></p>
                 <label class="tz-field" for="tz-input">
                   <span>IANA time zone</span>
                   <input id="tz-input" type="text" autocomplete="off" spellcheck="false" placeholder="Browser time zone">
@@ -142,6 +143,7 @@ break",88.25,false</textarea>
                 </span>
               </div>
             </article>
+            <p class="printer-note"><b>Specimen 01</b> Edit the tape above; every row, probed type and refusal reprints from the compiled codec as you type.</p>
           </div>
         </section>
 
@@ -239,11 +241,14 @@ break",88.25,false</textarea>
                 <h3>Dialects on a <em>patch</em></h3>
                 <p><code>Dialect::csv()</code>, <code>tsv()</code>, <code>excel()</code> and <code>unix()</code> cover the common shapes. Overlay any field with a <code>DialectPatch</code> through <code>Dialect::merge</code> — delimiter, quote, escape, comment, trimming, arity, header, quote style, terminator and the three ceilings.</p>
               </div>
-              <div class="dialect-tags" aria-hidden="true">
-                <span class="dialect-tag">csv <b>,</b></span>
-                <span class="dialect-tag">tsv <b>\t</b></span>
-                <span class="dialect-tag">excel <b>\r\n</b></span>
-                <span class="dialect-tag">unix <b>\</b></span>
+              <div class="dialect-visual" aria-hidden="true">
+                <div class="dialect-tags">
+                  <span class="dialect-tag">csv <b>,</b></span>
+                  <span class="dialect-tag">tsv <b>\t</b></span>
+                  <span class="dialect-tag">excel <b>\r\n</b></span>
+                  <span class="dialect-tag">unix <b>\</b></span>
+                </div>
+                <p class="dialect-flow"><span>csv()</span>+<span>DialectPatch</span>→<span>merged Dialect</span></p>
               </div>
             </article>
           </div>
@@ -330,6 +335,13 @@ Grace,1906</pre>
             <a href="https://mooncakes.io/docs/moonbitstack/mooncsv">Mooncakes</a>
             <a href="https://moonbitstack.github.io/">MoonBitStack</a>
           </div>
+        </div>
+        <div class="colophon" aria-hidden="true">
+          <span>Set in Fraunces &amp; Courier Prime · continuous stock</span>
+          <span class="colophon-marks">
+            <span class="ink-strip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <svg class="reg-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v7M12 16v7M1 12h7M16 12h7"/></svg>
+          </span>
         </div>
         <div class="foot-base">
           <span>© moonbitstack · Apache-2.0</span>

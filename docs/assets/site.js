@@ -99,10 +99,20 @@
   var mode = currentMode();
 
   function showTheme() {
-    root.setAttribute("data-theme", resolvedTheme(mode));
+    var resolved = resolvedTheme(mode);
+    root.setAttribute("data-theme", resolved);
     root.setAttribute("data-theme-mode", mode);
     var label = document.getElementById("theme-label");
     if (label) label.textContent = LABELS[mode];
+    var state = document.getElementById("theme-state");
+    if (state) state.textContent = resolved === "dark" ? "Dark" : "Light";
+    var triggerButton = document.getElementById("theme-trigger");
+    if (triggerButton) {
+      triggerButton.setAttribute(
+        "title",
+        "Press lamp: " + LABELS[mode] + " (" + resolved + ")"
+      );
+    }
     var buttons = document.querySelectorAll("[data-theme-opt]");
     for (var i = 0; i < buttons.length; i += 1) {
       var active = buttons[i].getAttribute("data-theme-opt") === mode;
@@ -414,5 +424,149 @@
   var codeBlocks = document.querySelectorAll('pre[data-lang="moonbit"]');
   for (var b = 0; b < codeBlocks.length; b += 1) {
     if (!codeBlocks[b].hasAttribute("data-nocheck")) highlight(codeBlocks[b]);
+  }
+
+  /* ---------- reading position on the guide and API sheets ---------- */
+  var spyPending = false;
+
+  function updateSpy() {
+    spyPending = false;
+    var tocLinks = document.querySelectorAll(".guide-toc a[href^='#']");
+    if (tocLinks.length) {
+      var activeSection = null;
+      for (var t = 0; t < tocLinks.length; t += 1) {
+        var section = document.getElementById(tocLinks[t].hash.slice(1));
+        if (section && section.getBoundingClientRect().top <= 140) {
+          activeSection = tocLinks[t];
+        }
+      }
+      for (var t2 = 0; t2 < tocLinks.length; t2 += 1) {
+        if (tocLinks[t2] === activeSection) {
+          tocLinks[t2].setAttribute("aria-current", "location");
+        } else {
+          tocLinks[t2].removeAttribute("aria-current");
+        }
+      }
+    }
+    var sideLinks = document.querySelectorAll(".api-side a[href^='#']");
+    if (sideLinks.length) {
+      var items = document.querySelectorAll(".api-item");
+      var activeId = "";
+      for (var i = 0; i < items.length; i += 1) {
+        if (items[i].hidden) continue;
+        if (items[i].getBoundingClientRect().top <= 150) {
+          activeId = items[i].id;
+        } else {
+          break;
+        }
+      }
+      var activeHref = activeId ? "#" + activeId : "";
+      if (activeHref) {
+        var hasLink = false;
+        for (var s0 = 0; s0 < sideLinks.length; s0 += 1) {
+          if (
+            !sideLinks[s0].hidden &&
+            sideLinks[s0].getAttribute("href") === activeHref
+          ) {
+            hasLink = true;
+            break;
+          }
+        }
+        if (!hasLink) {
+          var activeEl = document.getElementById(activeId);
+          var activeGroup =
+            activeEl && activeEl.closest
+              ? activeEl.closest(".api-group")
+              : null;
+          if (activeGroup && activeGroup.id) activeHref = "#" + activeGroup.id;
+        }
+      }
+      for (var s = 0; s < sideLinks.length; s += 1) {
+        if (
+          activeHref &&
+          !sideLinks[s].hidden &&
+          sideLinks[s].getAttribute("href") === activeHref
+        ) {
+          sideLinks[s].setAttribute("aria-current", "location");
+        } else {
+          sideLinks[s].removeAttribute("aria-current");
+        }
+      }
+    }
+  }
+
+  function requestSpy() {
+    if (spyPending) return;
+    spyPending = true;
+    window.requestAnimationFrame(updateSpy);
+  }
+
+  window.addEventListener("scroll", requestSpy, { passive: true });
+  window.addEventListener("resize", requestSpy);
+  window.__mooncsvSpy = updateSpy;
+  updateSpy();
+
+  /* ---------- API entry filter ---------- */
+  var filterInput = document.getElementById("api-filter");
+  if (filterInput) {
+    var apiItems = Array.prototype.slice.call(
+      document.querySelectorAll(".api-item")
+    );
+    var apiGroups = Array.prototype.slice.call(
+      document.querySelectorAll(".api-group")
+    );
+    var apiLinks = Array.prototype.slice.call(
+      document.querySelectorAll(".api-side a[href^='#']")
+    );
+    var apiCount = document.getElementById("api-count");
+    var apiTotal = apiItems.length;
+
+    var applyFilter = function () {
+      var query = filterInput.value.trim().toLowerCase();
+      var visible = 0;
+      for (var i = 0; i < apiItems.length; i += 1) {
+        var haystack = apiItems[i].textContent.toLowerCase();
+        var show = !query || haystack.indexOf(query) >= 0;
+        apiItems[i].hidden = !show;
+        if (show) visible += 1;
+      }
+      for (var g = 0; g < apiGroups.length; g += 1) {
+        apiGroups[g].hidden = !apiGroups[g].querySelector(
+          ".api-item:not([hidden])"
+        );
+      }
+      for (var l = 0; l < apiLinks.length; l += 1) {
+        var target = document.getElementById(
+          apiLinks[l].getAttribute("href").slice(1)
+        );
+        if (target) apiLinks[l].hidden = target.hidden;
+      }
+      if (apiCount) {
+        apiCount.textContent = query
+          ? visible + " of " + apiTotal + " entries"
+          : apiTotal + " entries";
+        apiCount.classList.toggle("none", visible === 0);
+      }
+      updateSpy();
+    };
+
+    filterInput.addEventListener("input", applyFilter);
+    filterInput.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        filterInput.value = "";
+        applyFilter();
+        filterInput.blur();
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      var active = document.activeElement;
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if (active && active.matches && active.matches(inputSelector)) return;
+      event.preventDefault();
+      filterInput.focus();
+    });
+    applyFilter();
   }
 })();

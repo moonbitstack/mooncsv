@@ -82,6 +82,7 @@
                   <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
                   <button type="button" data-theme-opt="scheduled" aria-pressed="false">Shift 07–19</button>
                 </div>
+                <p class="theme-state"><span>Printing</span><b id="theme-state">Light</b></p>
                 <label class="tz-field" for="tz-input">
                   <span>IANA time zone</span>
                   <input id="tz-input" type="text" autocomplete="off" spellcheck="false" placeholder="Browser time zone">
@@ -179,10 +180,10 @@
             <fieldset class="field-group">
               <legend>Sample tapes</legend>
               <div class="sample-list">
-                <button type="button" class="sample-btn" data-sample="people">Roster with quotes</button>
-                <button type="button" class="sample-btn" data-sample="ragged">Ragged row</button>
-                <button type="button" class="sample-btn" data-sample="quote">Broken quote</button>
-                <button type="button" class="sample-btn" data-sample="guard">Guard burst</button>
+                <button type="button" class="sample-btn" data-sample="people" aria-pressed="true">Roster with quotes</button>
+                <button type="button" class="sample-btn" data-sample="ragged" aria-pressed="false">Ragged row</button>
+                <button type="button" class="sample-btn" data-sample="quote" aria-pressed="false">Broken quote</button>
+                <button type="button" class="sample-btn" data-sample="guard" aria-pressed="false">Guard burst</button>
               </div>
               <p class="field-hint">Samples reset the preset to CSV and the guards to defaults (except Guard burst).</p>
             </fieldset>
@@ -192,7 +193,8 @@
             <section class="tape-panel" aria-label="Input tape">
               <div class="panel-bar">
                 <span class="panel-title">Input tape</span>
-                <span class="panel-sub">plain text · editable</span>
+                <span class="panel-sub">editable</span>
+                <span class="panel-count" data-role="source-count"></span>
               </div>
               <div class="editor-wrap">
                 <div class="editor-gutter" aria-hidden="true" data-role="gutter">1</div>
@@ -232,6 +234,7 @@ break",2026-11-02,88.25,false</textarea>
                 </label>
                 <div class="chunk-result" id="chunk-result" data-role="chunk-result" aria-live="polite">waiting</div>
                 <div class="chunk-pulse" id="chunk-pulse" data-role="chunk-pulse" aria-hidden="true"></div>
+                <p class="pulse-legend">a red tick marks a chunk that completed a record</p>
               </section>
 
               <section class="aux-card" aria-labelledby="writer-title">
@@ -259,6 +262,7 @@ break",2026-11-02,88.25,false</textarea>
                   </label>
                 </div>
                 <pre class="rewrite-out scroll" id="rewrite-out" data-role="rewrite-out" data-lang="text" aria-live="polite">waiting</pre>
+                <p class="rewrite-meta" data-role="rewrite-meta">waiting</p>
               </section>
             </div>
           </div>
@@ -288,6 +292,13 @@ break",2026-11-02,88.25,false</textarea>
             <a href="https://mooncakes.io/docs/moonbitstack/mooncsv">Mooncakes</a>
             <a href="https://moonbitstack.github.io/">MoonBitStack</a>
           </div>
+        </div>
+        <div class="colophon" aria-hidden="true">
+          <span>Set in Fraunces &amp; Courier Prime · continuous stock</span>
+          <span class="colophon-marks">
+            <span class="ink-strip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <svg class="reg-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v7M12 16v7M1 12h7M16 12h7"/></svg>
+          </span>
         </div>
         <div class="foot-base">
           <span>© moonbitstack · Apache-2.0</span>

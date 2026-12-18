@@ -82,6 +82,7 @@
                   <button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button>
                   <button type="button" data-theme-opt="scheduled" aria-pressed="false">Shift 07–19</button>
                 </div>
+                <p class="theme-state"><span>Printing</span><b id="theme-state">Light</b></p>
                 <label class="tz-field" for="tz-input">
                   <span>IANA time zone</span>
                   <input id="tz-input" type="text" autocomplete="off" spellcheck="false" placeholder="Browser time zone">
@@ -108,6 +109,11 @@
         <div class="api-layout">
           <aside class="api-side" aria-label="API index">
             <p class="side-title">On this sheet</p>
+            <label class="api-filter" for="api-filter">
+              <span class="sr-only">Filter API entries</span>
+              <input id="api-filter" type="text" placeholder="filter entries (/)" title="Type to filter entries; press / to focus and Esc to clear" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="api-count" id="api-count" aria-live="polite"><!-- API_COUNT --></p>
             <!-- API_NAV -->
           </aside>
           <div class="api-body">
@@ -139,6 +145,13 @@
             <a href="https://mooncakes.io/docs/moonbitstack/mooncsv">Mooncakes</a>
             <a href="https://moonbitstack.github.io/">MoonBitStack</a>
           </div>
+        </div>
+        <div class="colophon" aria-hidden="true">
+          <span>Set in Fraunces &amp; Courier Prime · continuous stock</span>
+          <span class="colophon-marks">
+            <span class="ink-strip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <svg class="reg-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v7M12 16v7M1 12h7M16 12h7"/></svg>
+          </span>
         </div>
         <div class="foot-base">
           <span>© moonbitstack · Apache-2.0</span>
