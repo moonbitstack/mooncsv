@@ -1,10 +1,10 @@
 name = "moonbitstack/mooncsv"
 
-version = "0.1.1"
+version = "0.1.2"
 
 import {
-  "moonbitstack/moonvar@0.3.4",
-  "moonbitstack/moonknob@0.2.2",
+  "moonbitstack/moonvar@0.3.5",
+  "moonbitstack/moonknob@0.3.1",
 }
 
 readme = "README.md"
