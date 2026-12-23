@@ -15,7 +15,7 @@ OUT = ROOT / "docs" / "api.html"
 SRC = ROOT / "src"
 
 DECL = re.compile(
-    r"^pub(?:\([a-z]+\))?\s+(?:async\s+)?(fn|let|struct|enum|suberror|trait|type)"
+    r"^(?:pub(?:\([a-z]+\))?\s+)?(?:async\s+)?(fn|let|struct|enum|suberror|trait|type)"
     r"\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
 )
 IMPL = re.compile(r"^pub\s+impl(?:\[[^\]]*\])?\s+(.+?)\s+for\s+([A-Za-z_]\w*)")
@@ -60,7 +60,7 @@ def collect_source_docs():
             if s.startswith("#"):
                 continue
             m = DECL.match(s)
-            if m:
+            if m and (s.startswith("pub") or m.group(1) == "struct"):
                 kind, name = m.group(1), m.group(2)
                 if pending:
                     docs[name] = " ".join(pending)
@@ -113,6 +113,10 @@ def parse_mbti():
             entries.append({"section": section, "block": False, "lines": [line]})
             i += 1
             continue
+        if re.match(r"^type\s+[A-Za-z_]\w*", s):
+            entries.append({"section": section, "block": False, "lines": [s]})
+            i += 1
+            continue
         i += 1
     return entries
 
@@ -142,6 +146,18 @@ def classify(entry):
         name = m.group(2)
         return {
             "kind": kind,
+            "name": name,
+            "full": name,
+            "owner": name if section == "Types and methods" else None,
+            "lines": entry["lines"],
+            "section": section,
+            "variants": [],
+        }
+    m = re.match(r"^type\s+([A-Za-z_]\w*)", first)
+    if m:
+        name = m.group(1)
+        return {
+            "kind": "struct",
             "name": name,
             "full": name,
             "owner": name if section == "Types and methods" else None,

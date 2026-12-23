@@ -267,9 +267,7 @@
     <span class="api-kind">struct</span>
     <h3>ByteRecord</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub struct ByteRecord {
-  // private fields
-}</pre>
+  <pre class="api-sig" data-nocheck>type ByteRecord</pre>
   <p class="api-doc">Packed binary CSV record storing all fields in one contiguous <code>Bytes</code> buffer. Field <code>i</code> occupies slice <code>[prev_end, ends[i])</code> without allocating separate <code>Bytes</code> per cell.</p>
 </article>
 <article class="api-item" id="method-byterecord-empty">
@@ -472,9 +470,7 @@
     <span class="api-kind">struct</span>
     <h3>SourceReader</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub struct SourceReader {
-  // private fields
-}</pre>
+  <pre class="api-sig" data-nocheck>type SourceReader</pre>
   <p class="api-doc">Pull-based CSV/TSV reader streaming chunks from any <code>@slice.ByteSource</code> with constant chunk-buffer memory. Complete records are returned before a later CSV parse error, even if a single read contains both. A parse error ends the stream.</p>
 </article>
 <article class="api-item" id="method-sourcereader-from-source">
@@ -517,9 +513,7 @@
     <span class="api-kind">struct</span>
     <h3>StreamReader</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub struct StreamReader {
-  // private fields
-}</pre>
+  <pre class="api-sig" data-nocheck>type StreamReader</pre>
   <p class="api-doc">Chunk-safe push finite-state CSV/TSV parser enforcing field and record memory caps before buffering each incoming byte.</p>
 </article>
 <article class="api-item" id="method-streamreader-finish">
@@ -570,9 +564,7 @@
     <span class="api-kind">struct</span>
     <h3>StringRecord</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub struct StringRecord {
-  // private fields
-}</pre>
+  <pre class="api-sig" data-nocheck>type StringRecord</pre>
   <p class="api-doc">Validated UTF-8 CSV record.</p>
 </article>
 <article class="api-item" id="method-stringrecord-fields">
@@ -657,9 +649,7 @@
     <span class="api-kind">struct</span>
     <h3>Writer</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub struct Writer {
-  // private fields
-}</pre>
+  <pre class="api-sig" data-nocheck>type Writer</pre>
   <p class="api-doc">RFC 4180 CSV/TSV formatter with configurable <code>QuoteStyle</code> and record terminators.</p>
 </article>
 <article class="api-item" id="method-writer-new">
