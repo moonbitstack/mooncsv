@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncsv"
 
-version = "0.1.2"
+version = "0.2.0"
 
 import {
   "moonbitstack/moonvar@0.3.5",
@@ -27,7 +27,9 @@ keywords = [
   "writer",
   "zero-copy",
   "bounded-memory",
-  "moonbit",
+  "opencsv",
+  "rust-csv",
+  "papaparse",
 ]
 
 description = "Streaming RFC 4180 CSV and TSV codec with bounded memory guards for MoonBit."

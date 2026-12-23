@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncsv/laws"
+
+// Values
+pub fn clamp_field_limit(Int32) -> Int32
+
+pub fn remaining_row_budget(Int32, Int32) -> Int32
+
+pub fn valid_col_index(Int32, Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
