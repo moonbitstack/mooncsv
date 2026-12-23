@@ -6,15 +6,15 @@
 /// with constant chunk-buffer memory. Complete records are returned before
 /// a later CSV parse error, even if a single read contains both. A parse
 /// error ends the stream.
-pub struct SourceReader {
-  priv source : &@slice.ByteSource
-  priv mut offset : Int64
-  priv chunk : @slice.MutByteSlice
-  priv parser : StreamReader
-  priv queue : Array[ByteRecord]
-  priv mut qhead : Int32
-  priv mut eof : Bool
-  priv mut pending_error : Refused?
+struct SourceReader {
+  source : &@slice.ByteSource
+  mut offset : Int64
+  chunk : @slice.MutByteSlice
+  parser : StreamReader
+  queue : Array[ByteRecord]
+  mut qhead : Int32
+  mut eof : Bool
+  mut pending_error : Refused?
 }
 
 ///|

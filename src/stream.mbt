@@ -17,18 +17,18 @@ priv enum ParseState {
 ///|
 /// Chunk-safe push finite-state CSV/TSV parser enforcing field and record memory caps
 /// before buffering each incoming byte.
-pub struct StreamReader {
-  priv dialect : Dialect
-  priv mut state : ParseState
-  priv mut line_no : Int32
-  priv mut col_no : Int32
-  priv mut record_start_line : Int32
-  priv mut header_row : ByteRecord?
-  priv mut expected_arity : Int32?
-  priv mut buf : Buffer
-  priv ends : Array[Int32]
-  priv mut field_start : Int32
-  priv mut rec_bytes : Int32
+struct StreamReader {
+  dialect : Dialect
+  mut state : ParseState
+  mut line_no : Int32
+  mut col_no : Int32
+  mut record_start_line : Int32
+  mut header_row : ByteRecord?
+  mut expected_arity : Int32?
+  mut buf : Buffer
+  ends : Array[Int32]
+  mut field_start : Int32
+  mut rec_bytes : Int32
 }
 
 ///|

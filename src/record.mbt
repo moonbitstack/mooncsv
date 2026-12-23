@@ -6,10 +6,10 @@
 ///
 /// Field `i` occupies slice `[prev_end, ends[i])` without allocating separate `Bytes` per cell.
 #derive(Eq, Debug)
-pub struct ByteRecord {
-  priv payload : Bytes
-  priv ends : Array[Int32]
-  priv line_no : Int32
+struct ByteRecord {
+  payload : Bytes
+  ends : Array[Int32]
+  line_no : Int32
 }
 
 ///|
@@ -107,9 +107,9 @@ pub fn ByteRecord::to_string_record(
 ///|
 /// Validated UTF-8 CSV record.
 #derive(Eq, Debug)
-pub struct StringRecord {
-  priv cols : Array[String]
-  priv line_no : Int32
+struct StringRecord {
+  cols : Array[String]
+  line_no : Int32
 }
 
 ///|

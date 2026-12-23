@@ -28,9 +28,7 @@ pub impl Show for Refused
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub struct ByteRecord {
-  // private fields
-}
+type ByteRecord
 pub fn ByteRecord::empty(line? : Int32) -> Self
 pub fn ByteRecord::from_fields(ArrayView[BytesView], line? : Int32) -> Self
 pub fn ByteRecord::get(Self, Int32) -> BytesView?
@@ -91,17 +89,13 @@ pub(all) enum QuoteStyle {
 }
 pub impl Show for QuoteStyle
 
-pub struct SourceReader {
-  // private fields
-}
+type SourceReader
 pub fn SourceReader::from_source(&@slice.ByteSource, dialect? : Dialect, chunk_size? : Int32) -> Self raise Refused
 pub fn SourceReader::headers(Self) -> StringRecord? raise Refused
 pub fn SourceReader::next_byte_record(Self) -> ByteRecord? raise Refused
 pub fn SourceReader::next_record(Self) -> StringRecord? raise Refused
 
-pub struct StreamReader {
-  // private fields
-}
+type StreamReader
 pub fn StreamReader::finish(Self) -> ByteRecord? raise Refused
 pub fn StreamReader::headers(Self) -> ByteRecord?
 pub fn StreamReader::line(Self) -> Int32
@@ -109,9 +103,7 @@ pub fn StreamReader::new(dialect? : Dialect) -> Self raise Refused
 pub fn StreamReader::push(Self, BytesView) -> Array[ByteRecord] raise Refused
 
 #derive(Eq, @debug.Debug)
-pub struct StringRecord {
-  // private fields
-}
+type StringRecord
 pub fn StringRecord::fields(Self) -> ArrayView[String]
 pub fn StringRecord::get(Self, Int32) -> String?
 pub fn StringRecord::get_by_name(Self, headers~ : Self, StringView) -> String?
@@ -128,9 +120,7 @@ pub(all) enum Terminator {
 }
 pub impl Show for Terminator
 
-pub struct Writer {
-  // private fields
-}
+type Writer
 pub fn Writer::new(dialect? : Dialect) -> Self raise Refused
 pub fn Writer::to_bytes(Self) -> Bytes
 pub fn Writer::to_string(Self) -> String raise Refused

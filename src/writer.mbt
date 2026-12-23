@@ -3,9 +3,9 @@
 
 ///|
 /// RFC 4180 CSV/TSV formatter with configurable `QuoteStyle` and record terminators.
-pub struct Writer {
-  priv dialect : Dialect
-  priv buf : Buffer
+struct Writer {
+  dialect : Dialect
+  buf : Buffer
 }
 
 ///|
