@@ -172,3 +172,44 @@ test "Writer, dumps, TSV, and @moonknob Dialect merge" {
     e => fail("unexpected: \{e}")
   }
 }
+
+///|
+test "pull reader drains complete rows before a later syntax error" {
+  let data = b"a\nb\nc\"\nignored\n"
+  for size in 1..<(data.length() + 1) {
+    let reader = @mooncsv.SourceReader::from_source(
+      @slice.BytesSource::of(data[:]),
+      dialect={ ..@mooncsv.Dialect::csv(), has_header: false, },
+      chunk_size=size,
+    )
+    assert_eq(reader.next_record().unwrap().fields(), ["a"][:])
+    assert_eq(reader.next_record().unwrap().fields(), ["b"][:])
+    try {
+      let _ = reader.next_record()
+      fail("expected the error after the two complete records")
+    } catch {
+      @mooncsv.BareQuote(line=3, col=2) => ()
+      e => fail("unexpected: \{e}")
+    }
+    assert_true(reader.next_record() is None)
+  }
+}
+
+///|
+test "headers does not surface a later row's parse error" {
+  let data = b"h\nx\""
+  for size in 1..<(data.length() + 1) {
+    let reader = @mooncsv.SourceReader::from_source(
+      @slice.BytesSource::of(data[:]),
+      chunk_size=size,
+    )
+    assert_eq(reader.headers().unwrap().fields(), ["h"][:])
+    try {
+      let _ = reader.next_byte_record()
+      fail("expected a parse error on the first data row")
+    } catch {
+      @mooncsv.BareQuote(line=2, col=2) => ()
+      e => fail("unexpected: \{e}")
+    }
+  }
+}

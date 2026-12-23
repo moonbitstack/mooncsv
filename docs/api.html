@@ -101,7 +101,7 @@
           <p class="lede">One root package, one sheet. Signatures and doc comments are read from the generated interface and the source, then set here by <code>scripts/gen_api.py</code>.</p>
           <div class="page-meta">
             <span>module <b>moonbitstack/mooncsv</b></span>
-            <span>version <b>0.2.0</b></span>
+            <span>version <b>0.2.1</b></span>
             <span><b>54</b> public entries</span>
             <span><b>1</b> package</span>
           </div>
@@ -475,7 +475,7 @@
   <pre class="api-sig" data-nocheck>pub struct SourceReader {
   // private fields
 }</pre>
-  <p class="api-doc">Pull-based CSV/TSV reader streaming chunks from any <code>@slice.ByteSource</code> with constant chunk-buffer memory.</p>
+  <p class="api-doc">Pull-based CSV/TSV reader streaming chunks from any <code>@slice.ByteSource</code> with constant chunk-buffer memory. Complete records are returned before a later CSV parse error, even if a single read contains both. A parse error ends the stream.</p>
 </article>
 <article class="api-item" id="method-sourcereader-from-source">
   <div class="api-item-head">
@@ -491,7 +491,7 @@
     <h3>SourceReader::headers</h3>
   </div>
   <pre class="api-sig" data-nocheck>pub fn SourceReader::headers(Self) -&gt; StringRecord? raise Refused</pre>
-  <p class="api-doc">Read and decode the header record if configured, or <code>None</code> if input is empty or <code>has_header</code> is false.</p>
+  <p class="api-doc">Read and decode the header record if configured, or <code>None</code> if input is empty or <code>has_header</code> is false. A later row error is deferred to the record reads.</p>
 </article>
 <article class="api-item" id="method-sourcereader-next-byte-record">
   <div class="api-item-head">
