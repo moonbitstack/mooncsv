@@ -10,6 +10,12 @@ import {
 // Values
 pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect) -> String raise Refused
 
+pub fn infer_column(ArrayView[String]) -> ScalarKind
+
+pub fn infer_schema(StringRecord, ArrayView[StringRecord]) -> Array[(String, ScalarKind)]
+
+pub fn loads_maps(StringView, dialect? : Dialect) -> Array[Map[String, String]] raise Refused
+
 pub fn parse_bytes(BytesView, dialect? : Dialect) -> (ByteRecord?, Array[ByteRecord]) raise Refused
 
 pub fn parse_string(StringView, dialect? : Dialect) -> (StringRecord?, Array[StringRecord]) raise Refused
@@ -89,6 +95,16 @@ pub(all) enum QuoteStyle {
 }
 pub impl Show for QuoteStyle
 
+#derive(Eq, @debug.Debug)
+pub(all) enum ScalarKind {
+  Empty
+  Bool
+  Int
+  Float
+  Str
+}
+pub impl Show for ScalarKind
+
 type SourceReader
 pub fn SourceReader::from_source(&@slice.ByteSource, dialect? : Dialect, chunk_size? : Int32) -> Self raise Refused
 pub fn SourceReader::headers(Self) -> StringRecord? raise Refused
@@ -111,6 +127,7 @@ pub fn StringRecord::is_empty(Self) -> Bool
 pub fn StringRecord::length(Self) -> Int32
 pub fn StringRecord::line(Self) -> Int32
 pub fn StringRecord::of(ArrayView[String], line? : Int32) -> Self
+pub fn StringRecord::to_map(Self, headers~ : Self) -> Map[String, String]
 pub impl Show for StringRecord
 
 #derive(Eq, @debug.Debug)

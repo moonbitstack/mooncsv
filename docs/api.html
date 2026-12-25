@@ -101,8 +101,8 @@
           <p class="lede">One root package, one sheet. Signatures and doc comments are read from the generated interface and the source, then set here by <code>scripts/gen_api.py</code>.</p>
           <div class="page-meta">
             <span>module <b>moonbitstack/mooncsv</b></span>
-            <span>version <b>0.2.2</b></span>
-            <span><b>54</b> public entries</span>
+            <span>version <b>0.3.0</b></span>
+            <span><b>60</b> public entries</span>
             <span><b>1</b> package</span>
           </div>
         </section>
@@ -116,10 +116,13 @@
               <span class="sr-only">Filter API entries</span>
               <input id="api-filter" type="text" placeholder="filter entries (/)" title="Type to filter entries; press / to focus and Esc to clear" autocomplete="off" spellcheck="false">
             </label>
-            <p class="api-count" id="api-count" aria-live="polite">54 entries</p>
+            <p class="api-count" id="api-count" aria-live="polite">60 entries</p>
             <div class="api-nav-group">
   <a href="#group-functions">Functions</a>
   <a class="sub" href="#fn-dumps">dumps</a>
+  <a class="sub" href="#fn-infer-column">infer_column</a>
+  <a class="sub" href="#fn-infer-schema">infer_schema</a>
+  <a class="sub" href="#fn-loads-maps">loads_maps</a>
   <a class="sub" href="#fn-parse-bytes">parse_bytes</a>
   <a class="sub" href="#fn-parse-string">parse_string</a>
 </div>
@@ -156,6 +159,9 @@
   <a href="#group-quotestyle">QuoteStyle</a>
 </div>
 <div class="api-nav-group">
+  <a href="#group-scalarkind">ScalarKind</a>
+</div>
+<div class="api-nav-group">
   <a href="#group-sourcereader">SourceReader</a>
     <a class="sub" href="#method-sourcereader-from-source">SourceReader::from_source</a>
     <a class="sub" href="#method-sourcereader-headers">SourceReader::headers</a>
@@ -179,6 +185,7 @@
     <a class="sub" href="#method-stringrecord-length">StringRecord::length</a>
     <a class="sub" href="#method-stringrecord-line">StringRecord::line</a>
     <a class="sub" href="#method-stringrecord-of">StringRecord::of</a>
+    <a class="sub" href="#method-stringrecord-to-map">StringRecord::to_map</a>
 </div>
 <div class="api-nav-group">
   <a href="#group-terminator">Terminator</a>
@@ -195,6 +202,7 @@
   <a href="#group-other">Other declarations</a>
   <a class="sub" href="#impl-impl-show-for-byterecord">impl Show for ByteRecord</a>
   <a class="sub" href="#impl-impl-show-for-quotestyle">impl Show for QuoteStyle</a>
+  <a class="sub" href="#impl-impl-show-for-scalarkind">impl Show for ScalarKind</a>
   <a class="sub" href="#impl-impl-show-for-stringrecord">impl Show for StringRecord</a>
   <a class="sub" href="#impl-impl-show-for-terminator">impl Show for Terminator</a>
 </div>
@@ -209,6 +217,30 @@
   </div>
   <pre class="api-sig" data-nocheck>pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect) -&gt; String raise Refused</pre>
   <p class="api-doc">Encode rows (and optional headers) into a CSV/TSV <code>String</code>.</p>
+</article>
+<article class="api-item" id="fn-infer-column">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>infer_column</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn infer_column(ArrayView[String]) -&gt; ScalarKind</pre>
+  <p class="api-doc">Infer the narrowest <code>ScalarKind</code> covering every non-empty value in <code>values</code> (<code>Empty &lt; Bool</code>, <code>Empty &lt; Int &lt; Float &lt; Str</code>).</p>
+</article>
+<article class="api-item" id="fn-infer-schema">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>infer_schema</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn infer_schema(StringRecord, ArrayView[StringRecord]) -&gt; Array[(String, ScalarKind)]</pre>
+  <p class="api-doc">Infer <code>(column_name, ScalarKind)</code> pairs across <code>rows</code> aligned to <code>headers</code>.</p>
+</article>
+<article class="api-item" id="fn-loads-maps">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>loads_maps</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn loads_maps(StringView, dialect? : Dialect) -&gt; Array[Map[String, String]] raise Refused</pre>
+  <p class="api-doc">Parse a CSV/TSV string with headers directly into <code>Array[Map[String, String]]</code>.</p>
 </article>
 <article class="api-item" id="fn-parse-bytes">
   <div class="api-item-head">
@@ -463,6 +495,30 @@
   </ul>
 </article>
 </section>
+<section class="api-group" id="group-scalarkind">
+  <div class="api-group-head"><h2>ScalarKind</h2><span class="api-kind">enum</span></div>
+<article class="api-item" id="type-scalarkind">
+  <div class="api-item-head">
+    <span class="api-kind">enum</span>
+    <h3>ScalarKind</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) enum ScalarKind {
+  Empty
+  Bool
+  Int
+  Float
+  Str
+}</pre>
+  <p class="api-doc">Scalar column kind inferred across a sequence of CSV field values.</p>
+  <ul class="api-variants">
+    <li><b>Empty</b></li>
+    <li><b>Bool</b></li>
+    <li><b>Int</b></li>
+    <li><b>Float</b></li>
+    <li><b>Str</b></li>
+  </ul>
+</article>
+</section>
 <section class="api-group" id="group-sourcereader">
   <div class="api-group-head"><h2>SourceReader</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-sourcereader">
@@ -623,6 +679,14 @@
   <pre class="api-sig" data-nocheck>pub fn StringRecord::of(ArrayView[String], line? : Int32) -&gt; Self</pre>
   <p class="api-doc">Construct a <code>StringRecord</code> from string slices.</p>
 </article>
+<article class="api-item" id="method-stringrecord-to-map">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::to_map</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::to_map(Self, headers~ : Self) -&gt; Map[String, String]</pre>
+  <p class="api-doc">Bind this record's positional fields onto <code>headers</code> as a <code>Map[String, String]</code>.</p>
+</article>
 </section>
 <section class="api-group" id="group-terminator">
   <div class="api-group-head"><h2>Terminator</h2><span class="api-kind">enum</span></div>
@@ -708,6 +772,13 @@
     <h3>impl Show for QuoteStyle</h3>
   </div>
   <pre class="api-sig" data-nocheck>pub impl Show for QuoteStyle</pre>
+</article>
+<article class="api-item" id="impl-impl-show-for-scalarkind">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for ScalarKind</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for ScalarKind</pre>
 </article>
 <article class="api-item" id="impl-impl-show-for-stringrecord">
   <div class="api-item-head">
