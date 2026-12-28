@@ -1,1 +1,2 @@
+proof_enabled = true
 // Formal laws proved by Z3 via moon prove src/laws.

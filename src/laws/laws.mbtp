@@ -1,3 +1,15 @@
 predicate valid_field_limit(n : Int) {
   n >= 1 && n <= 1048576
 }
+
+predicate valid_flat_offset(prev : Int, cur : Int, cap : Int) {
+  prev >= 0 && cur >= prev && cur <= cap
+}
+
+predicate valid_proj_card(selected : Int, total : Int) {
+  selected >= 0 && total >= 0 && selected <= total
+}
+
+predicate valid_split_cover(start : Int, mid : Int, stop : Int) {
+  start >= 0 && start <= mid && mid <= stop
+}

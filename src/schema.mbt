@@ -8,7 +8,11 @@ pub(all) enum ScalarKind {
   Empty
   Bool
   Int
+  Int64
   Float
+  Float64
+  IsoDate
+  IsoTimestamp
   Str
 }
 
@@ -18,9 +22,19 @@ pub impl Show for ScalarKind with fn output(self, logger) {
     Empty => logger.write_string("empty")
     Bool => logger.write_string("bool")
     Int => logger.write_string("int")
+    Int64 => logger.write_string("int64")
     Float => logger.write_string("float")
+    Float64 => logger.write_string("float64")
+    IsoDate => logger.write_string("date")
+    IsoTimestamp => logger.write_string("timestamp")
     Str => logger.write_string("str")
   }
+}
+
+///|
+/// Default null sentinel tokens treated as missing values during type inference and conversion.
+pub fn default_null_values() -> Array[String] {
+  ["", "NA", "N/A", "null", "NULL", "NaN"]
 }
 
 ///|
@@ -48,9 +62,121 @@ fn trim_ascii(s : String) -> StringView {
 }
 
 ///|
+/// Return `true` when `value` matches any sentinel in `null_values` after ASCII trimming.
+pub fn is_null_token(
+  value : StringView,
+  null_values : ArrayView[String],
+) -> Bool {
+  let target = trim_ascii(value.to_owned()).to_owned()
+  for tok in null_values {
+    if target == tok {
+      return true
+    }
+  }
+  false
+}
+
+///|
 fn is_bool_text(v : StringView) -> Bool {
   let lower = v.to_lower()
   lower == "true" || lower == "false"
+}
+
+///|
+fn is_digits(v : StringView, start : Int32, end : Int32) -> Bool {
+  if start >= end || end > v.length() {
+    return false
+  }
+  for i in start..<end {
+    let c = v[i].to_int()
+    if c < 0x30 || c > 0x39 {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn parse_two_digits(v : StringView, start : Int32) -> Int32 {
+  (v[start].to_int() - 0x30) * 10 + (v[start + 1].to_int() - 0x30)
+}
+
+///|
+fn is_iso_date(v : StringView) -> Bool {
+  if v.length() != 10 {
+    return false
+  }
+  if v[4].to_int() != 0x2D || v[7].to_int() != 0x2D {
+    return false
+  }
+  if !is_digits(v, 0, 4) || !is_digits(v, 5, 7) || !is_digits(v, 8, 10) {
+    return false
+  }
+  let month = parse_two_digits(v, 5)
+  let day = parse_two_digits(v, 8)
+  month >= 1 && month <= 12 && day >= 1 && day <= 31
+}
+
+///|
+fn is_iso_timestamp(v : StringView) -> Bool {
+  let n = v.length()
+  if n < 16 {
+    return false
+  }
+  if !is_iso_date(v[0:10]) {
+    return false
+  }
+  let sep = v[10].to_int()
+  if sep != 0x54 && sep != 0x20 && sep != 0x74 {
+    return false
+  }
+  if !is_digits(v, 11, 13) || v[13].to_int() != 0x3A || !is_digits(v, 14, 16) {
+    return false
+  }
+  let hh = parse_two_digits(v, 11)
+  let mm = parse_two_digits(v, 14)
+  if hh > 23 || mm > 59 {
+    return false
+  }
+  let mut i = 16
+  if i < n && v[i].to_int() == 0x3A {
+    if i + 3 > n || !is_digits(v, i + 1, i + 3) {
+      return false
+    }
+    if parse_two_digits(v, i + 1) > 60 {
+      return false
+    }
+    i = i + 3
+    if i < n && v[i].to_int() == 0x2E {
+      i = i + 1
+      let frac_start = i
+      while i < n && v[i].to_int() >= 0x30 && v[i].to_int() <= 0x39 {
+        i = i + 1
+      }
+      if i == frac_start {
+        return false
+      }
+    }
+  }
+  if i == n {
+    return true
+  }
+  let tz = v[i].to_int()
+  if tz == 0x5A || tz == 0x7A {
+    return i + 1 == n
+  }
+  if tz == 0x2B || tz == 0x2D {
+    if i + 6 == n &&
+      is_digits(v, i + 1, i + 3) &&
+      v[i + 3].to_int() == 0x3A &&
+      is_digits(v, i + 4, i + 6) {
+      return true
+    }
+    if i + 5 == n && is_digits(v, i + 1, i + 5) {
+      return true
+    }
+  }
+  false
 }
 
 ///|
@@ -67,13 +193,18 @@ fn is_int_text(v : StringView) -> Bool {
       return false
     }
   }
-  while i < n {
-    let c = v[i].to_int()
-    if c < 0x30 || c > 0x39 {
-      return false
-    }
-    i += 1
-  }
+  is_digits(v, i, n)
+}
+
+///|
+fn fits_int32(v : StringView) -> Bool {
+  let _ = @string.parse_int(v) catch { _ => return false }
+  true
+}
+
+///|
+fn fits_int64(v : StringView) -> Bool {
+  let _ = @string.parse_int64(v) catch { _ => return false }
   true
 }
 
@@ -116,16 +247,15 @@ fn is_float_text(v : StringView) -> Bool {
       if i < n && (v[i].to_int() == 0x2B || v[i].to_int() == 0x2D) {
         i += 1
       }
-      let mut exp_digits = 0
+      let exp_start = i
       while i < n {
         let ec = v[i].to_int()
         if ec < 0x30 || ec > 0x39 {
           return false
         }
-        exp_digits += 1
         i += 1
       }
-      return exp_digits > 0
+      return i > exp_start
     } else {
       return false
     }
@@ -134,36 +264,64 @@ fn is_float_text(v : StringView) -> Bool {
 }
 
 ///|
+fn classify_cell(v : StringView) -> ScalarKind {
+  if is_bool_text(v) {
+    Bool
+  } else if is_int_text(v) {
+    if fits_int32(v) {
+      Int
+    } else if fits_int64(v) {
+      Int64
+    } else {
+      Float64
+    }
+  } else if is_float_text(v) {
+    Float
+  } else if is_iso_date(v) {
+    IsoDate
+  } else if is_iso_timestamp(v) {
+    IsoTimestamp
+  } else {
+    Str
+  }
+}
+
+///|
 fn join_kind(a : ScalarKind, b : ScalarKind) -> ScalarKind {
   match (a, b) {
     (Empty, x) | (x, Empty) => x
     (Str, _) | (_, Str) => Str
-    (Int, Float) | (Float, Int) => Float
     (x, y) if x == y => x
+    (Int, Int64) | (Int64, Int) => Int64
+    (Int, Float) | (Float, Int) => Float
+    (Int64, Float) | (Float, Int64) => Float64
+    (Int, Float64) | (Float64, Int) => Float64
+    (Int64, Float64) | (Float64, Int64) => Float64
+    (Float, Float64) | (Float64, Float) => Float64
+    (IsoDate, IsoTimestamp) | (IsoTimestamp, IsoDate) => IsoTimestamp
     _ => Str
   }
 }
 
 ///|
-/// Infer the narrowest `ScalarKind` covering every non-empty value in `values`
-/// (`Empty < Bool`, `Empty < Int < Float < Str`).
-pub fn infer_column(values : ArrayView[String]) -> ScalarKind {
+/// Infer the narrowest `ScalarKind` covering every non-null value in `values`
+/// (`Empty < Bool`, `Empty < Int < Int64 < Float64`, `Int < Float < Float64`,
+/// `Empty < IsoDate < IsoTimestamp < Str`).
+pub fn infer_column(
+  values : ArrayView[String],
+  null_values? : ArrayView[String],
+) -> ScalarKind {
+  let nulls = match null_values {
+    Some(nv) => nv
+    None => default_null_values()[:]
+  }
   let mut kind = ScalarKind::Empty
   for raw in values {
     let v = trim_ascii(raw)
-    if v.length() == 0 {
+    if v.length() == 0 || is_null_token(v, nulls) {
       continue
     }
-    let cell = if is_bool_text(v) {
-      ScalarKind::Bool
-    } else if is_int_text(v) {
-      ScalarKind::Int
-    } else if is_float_text(v) {
-      ScalarKind::Float
-    } else {
-      ScalarKind::Str
-    }
-    kind = join_kind(kind, cell)
+    kind = join_kind(kind, classify_cell(v))
     if kind == Str {
       return Str
     }
@@ -176,10 +334,11 @@ pub fn infer_column(values : ArrayView[String]) -> ScalarKind {
 pub fn infer_schema(
   headers : StringRecord,
   rows : ArrayView[StringRecord],
+  null_values? : ArrayView[String],
 ) -> Array[(String, ScalarKind)] {
   let out : Array[(String, ScalarKind)] = []
   let cols = headers.length()
-  for c = 0; c < cols; c = c + 1 {
+  for c in 0..<cols {
     let name = headers.get(c).unwrap_or("")
     let col_vals : Array[String] = []
     for row in rows {
@@ -188,7 +347,7 @@ pub fn infer_schema(
         None => ()
       }
     }
-    out.push((name, infer_column(col_vals[:])))
+    out.push((name, infer_column(col_vals[:], null_values?)))
   }
   out
 }
@@ -205,7 +364,7 @@ pub fn StringRecord::to_map(
   } else {
     self.length()
   }
-  for i = 0; i < n; i = i + 1 {
+  for i in 0..<n {
     match (headers.get(i), self.get(i)) {
       (Some(k), Some(v)) => out[k] = v
       _ => ()

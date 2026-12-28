@@ -179,6 +179,14 @@ fn dialect_from_options(options : String) -> @csv.Dialect raise @csv.Refused {
       Some(_) => Some(get_int32(map, "max_fields", 65536))
       None => None
     },
+    bom: match map.get("bom") {
+      Some(_) => Some(get_bool(map, "bom", false))
+      None => None
+    },
+    skip_blank_lines: match map.get("skip_blank_lines") {
+      Some(_) => Some(get_bool(map, "skip_blank_lines", true))
+      None => None
+    },
   }
   base.merge(patch)
 }

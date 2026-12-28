@@ -15,7 +15,7 @@ OUT = ROOT / "docs" / "api.html"
 SRC = ROOT / "src"
 
 DECL = re.compile(
-    r"^(?:pub(?:\([a-z]+\))?\s+)?(?:async\s+)?(fn|let|struct|enum|suberror|trait|type)"
+    r"^(?:pub(?:\([a-z]+\))?\s+)?(?:async\s+)?(fn|let|struct|enum|suberror|trait|type)(?:\[[^\]]*\])?"
     r"\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
 )
 IMPL = re.compile(r"^pub\s+impl(?:\[[^\]]*\])?\s+(.+?)\s+for\s+([A-Za-z_]\w*)")
@@ -165,7 +165,7 @@ def classify(entry):
             "section": section,
             "variants": [],
         }
-    m = re.match(r"^pub(?:\([a-z]+\))?\s+(?:async\s+)?fn\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)", first)
+    m = re.match(r"^pub(?:\([a-z]+\))?\s+(?:async\s+)?fn(?:\[[^\]]*\])?\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)", first)
     if m:
         full = m.group(1)
         if "::" in full:

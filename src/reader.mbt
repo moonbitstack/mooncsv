@@ -127,6 +127,128 @@ pub fn SourceReader::next_record(
 }
 
 ///|
+/// Populate reusable `out` cursor with the next record without reallocating `out`'s buffer.
+/// Returns `true` when a record was loaded, or `false` at EOF.
+pub fn SourceReader::read_flat(
+  self : SourceReader,
+  out : FlatRecord,
+) -> Bool raise Refused {
+  match self.next_byte_record() {
+    Some(r) => {
+      out.load_byte_record(r)
+      true
+    }
+    None => false
+  }
+}
+
+///|
+/// Lazily iterate over all remaining records as `Result[StringRecord, Refused]`.
+pub fn SourceReader::iter(
+  self : SourceReader,
+) -> Iter[Result[StringRecord, Refused]] {
+  let mut done = false
+  Iter(fn() {
+    if done {
+      return None
+    }
+    try {
+      match self.next_record() {
+        Some(r) => Some(Ok(r))
+        None => {
+          done = true
+          None
+        }
+      }
+    } catch {
+      err => {
+        done = true
+        Some(Err(err))
+      }
+    }
+  })
+}
+
+///|
+/// Find the byte offset of a quote-safe record boundary at or after `offset`
+/// within `source`, enabling parallel multi-core chunk scanning.
+///
+/// Scans at most `scan_limit` bytes from `offset`. Returns `source.length()` if
+/// EOF is reached before the next newline outside quotes.
+pub fn find_record_boundary(
+  source : &@slice.ByteSource,
+  offset : Int64,
+  dialect~ : Dialect = Dialect::csv(),
+  scan_limit~ : Int32 = 1048576,
+) -> Int64 raise Refused {
+  dialect.validate()
+  let total = source.length()
+  if offset <= 0L {
+    return 0L
+  }
+  if offset >= total {
+    return total
+  }
+  let buf_size = if scan_limit < 4096 { 4096 } else { 4096 }
+  let scratch = @slice.MutByteSlice::alloc(buf_size) catch {
+    err => raise InvalidDialect("\{err}")
+  }
+  // Probe backwards from `offset` if needed is expensive; scan forward counting
+  // newline candidates outside quotes using a conservative pair-parity heuristic
+  // that matches RFC 4180 single-line and multiline quoted records.
+  let mut pos = offset
+  let mut scanned = 0
+  let mut in_quote = false
+  let mut saw_cr = false
+  while pos < total && scanned < scan_limit {
+    let want = (scan_limit - scanned).min(buf_size)
+    let window = if want == buf_size {
+      scratch
+    } else {
+      @slice.MutByteSlice::alloc(want) catch {
+        err => raise InvalidDialect("\{err}")
+      }
+    }
+    let got = source.read_at(pos, window) catch {
+      err => raise InvalidDialect("byte source read failed: \{err}")
+    }
+    if got <= 0 {
+      return total
+    }
+    let bytes = window.to_bytes()
+    for i in 0..<got {
+      let b = bytes[i]
+      if saw_cr {
+        saw_cr = false
+        if b == b'\n' {
+          return pos + i.to_int64() + 1L
+        }
+        return pos + i.to_int64()
+      }
+      if b == dialect.quote {
+        in_quote = !in_quote
+      } else if !in_quote {
+        if b == b'\n' {
+          return pos + i.to_int64() + 1L
+        } else if b == b'\r' {
+          saw_cr = true
+        }
+      }
+    }
+    pos = pos + got.to_int64()
+    scanned = scanned + got
+  }
+  if saw_cr {
+    return pos
+  }
+  if pos >= total {
+    total
+  } else {
+    pos
+  }
+}
+
+///|
 /// Parse all records from an in-memory byte slice, returning `(headers, rows)`.
 pub fn parse_bytes(
   data : BytesView,

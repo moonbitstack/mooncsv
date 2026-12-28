@@ -101,8 +101,8 @@
           <p class="lede">One root package, one sheet. Signatures and doc comments are read from the generated interface and the source, then set here by <code>scripts/gen_api.py</code>.</p>
           <div class="page-meta">
             <span>module <b>moonbitstack/mooncsv</b></span>
-            <span>version <b>0.3.0</b></span>
-            <span><b>60</b> public entries</span>
+            <span>version <b>0.4.0</b></span>
+            <span><b>150</b> public entries</span>
             <span><b>1</b> package</span>
           </div>
         </section>
@@ -116,15 +116,30 @@
               <span class="sr-only">Filter API entries</span>
               <input id="api-filter" type="text" placeholder="filter entries (/)" title="Type to filter entries; press / to focus and Esc to clear" autocomplete="off" spellcheck="false">
             </label>
-            <p class="api-count" id="api-count" aria-live="polite">60 entries</p>
+            <p class="api-count" id="api-count" aria-live="polite">150 entries</p>
             <div class="api-nav-group">
   <a href="#group-functions">Functions</a>
+  <a class="sub" href="#fn-cell-to-json">cell_to_json</a>
+  <a class="sub" href="#fn-decode-rows">decode_rows</a>
+  <a class="sub" href="#fn-decode-rows-with">decode_rows_with</a>
+  <a class="sub" href="#fn-default-null-values">default_null_values</a>
   <a class="sub" href="#fn-dumps">dumps</a>
+  <a class="sub" href="#fn-encode-rows">encode_rows</a>
+  <a class="sub" href="#fn-encode-rows-with">encode_rows_with</a>
+  <a class="sub" href="#fn-find-record-boundary">find_record_boundary</a>
+  <a class="sub" href="#fn-from-json-rows">from_json_rows</a>
   <a class="sub" href="#fn-infer-column">infer_column</a>
   <a class="sub" href="#fn-infer-schema">infer_schema</a>
+  <a class="sub" href="#fn-is-null-token">is_null_token</a>
+  <a class="sub" href="#fn-json-to-cell">json_to_cell</a>
   <a class="sub" href="#fn-loads-maps">loads_maps</a>
   <a class="sub" href="#fn-parse-bytes">parse_bytes</a>
+  <a class="sub" href="#fn-parse-bytes-policy">parse_bytes_policy</a>
+  <a class="sub" href="#fn-parse-policy">parse_policy</a>
+  <a class="sub" href="#fn-parse-projected-bytes">parse_projected_bytes</a>
   <a class="sub" href="#fn-parse-string">parse_string</a>
+  <a class="sub" href="#fn-sniff">sniff</a>
+  <a class="sub" href="#fn-to-json-rows">to_json_rows</a>
 </div>
 <div class="api-nav-group">
   <a href="#group-errors">Errors</a>
@@ -132,11 +147,16 @@
   <a class="sub" href="#impl-impl-show-for-refused">impl Show for Refused</a>
 </div>
 <div class="api-nav-group">
+  <a href="#group-badrow">BadRow</a>
+</div>
+<div class="api-nav-group">
   <a href="#group-byterecord">ByteRecord</a>
+    <a class="sub" href="#method-byterecord-at">ByteRecord::at</a>
     <a class="sub" href="#method-byterecord-empty">ByteRecord::empty</a>
     <a class="sub" href="#method-byterecord-from-fields">ByteRecord::from_fields</a>
     <a class="sub" href="#method-byterecord-get">ByteRecord::get</a>
     <a class="sub" href="#method-byterecord-is-empty">ByteRecord::is_empty</a>
+    <a class="sub" href="#method-byterecord-iter">ByteRecord::iter</a>
     <a class="sub" href="#method-byterecord-length">ByteRecord::length</a>
     <a class="sub" href="#method-byterecord-line">ByteRecord::line</a>
     <a class="sub" href="#method-byterecord-to-array">ByteRecord::to_array</a>
@@ -147,6 +167,7 @@
     <a class="sub" href="#method-dialect-csv">Dialect::csv</a>
     <a class="sub" href="#method-dialect-excel">Dialect::excel</a>
     <a class="sub" href="#method-dialect-merge">Dialect::merge</a>
+    <a class="sub" href="#method-dialect-resolve">Dialect::resolve</a>
     <a class="sub" href="#method-dialect-tsv">Dialect::tsv</a>
     <a class="sub" href="#method-dialect-unix">Dialect::unix</a>
     <a class="sub" href="#method-dialect-validate">Dialect::validate</a>
@@ -156,17 +177,95 @@
     <a class="sub" href="#method-dialectpatch-empty">DialectPatch::empty</a>
 </div>
 <div class="api-nav-group">
+  <a href="#group-flatrecord">FlatRecord</a>
+    <a class="sub" href="#method-flatrecord-at">FlatRecord::at</a>
+    <a class="sub" href="#method-flatrecord-byte-length">FlatRecord::byte_length</a>
+    <a class="sub" href="#method-flatrecord-capacity">FlatRecord::capacity</a>
+    <a class="sub" href="#method-flatrecord-clear">FlatRecord::clear</a>
+    <a class="sub" href="#method-flatrecord-field-eq">FlatRecord::field_eq</a>
+    <a class="sub" href="#method-flatrecord-field-range">FlatRecord::field_range</a>
+    <a class="sub" href="#method-flatrecord-finish-field">FlatRecord::finish_field</a>
+    <a class="sub" href="#method-flatrecord-get">FlatRecord::get</a>
+    <a class="sub" href="#method-flatrecord-get-bytes">FlatRecord::get_bytes</a>
+    <a class="sub" href="#method-flatrecord-get-string">FlatRecord::get_string</a>
+    <a class="sub" href="#method-flatrecord-grow-count">FlatRecord::grow_count</a>
+    <a class="sub" href="#method-flatrecord-is-empty">FlatRecord::is_empty</a>
+    <a class="sub" href="#method-flatrecord-iter">FlatRecord::iter</a>
+    <a class="sub" href="#method-flatrecord-length">FlatRecord::length</a>
+    <a class="sub" href="#method-flatrecord-line">FlatRecord::line</a>
+    <a class="sub" href="#method-flatrecord-load-byte-record">FlatRecord::load_byte_record</a>
+    <a class="sub" href="#method-flatrecord-new">FlatRecord::new</a>
+    <a class="sub" href="#method-flatrecord-offsets-view">FlatRecord::offsets_view</a>
+    <a class="sub" href="#method-flatrecord-push-byte">FlatRecord::push_byte</a>
+    <a class="sub" href="#method-flatrecord-push-bytes">FlatRecord::push_bytes</a>
+    <a class="sub" href="#method-flatrecord-set-line">FlatRecord::set_line</a>
+    <a class="sub" href="#method-flatrecord-to-byte-record">FlatRecord::to_byte_record</a>
+    <a class="sub" href="#method-flatrecord-to-string-record">FlatRecord::to_string_record</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-headermap">HeaderMap</a>
+    <a class="sub" href="#method-headermap-contains">HeaderMap::contains</a>
+    <a class="sub" href="#method-headermap-from-headers">HeaderMap::from_headers</a>
+    <a class="sub" href="#method-headermap-index-of">HeaderMap::index_of</a>
+    <a class="sub" href="#method-headermap-length">HeaderMap::length</a>
+    <a class="sub" href="#method-headermap-names">HeaderMap::names</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-onbadrow">OnBadRow</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-parsepolicy">ParsePolicy</a>
+    <a class="sub" href="#method-parsepolicy-permissive">ParsePolicy::permissive</a>
+    <a class="sub" href="#method-parsepolicy-strict">ParsePolicy::strict</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-projection">Projection</a>
+    <a class="sub" href="#method-projection-all">Projection::all</a>
+    <a class="sub" href="#method-projection-by-indices">Projection::by_indices</a>
+    <a class="sub" href="#method-projection-by-names">Projection::by_names</a>
+    <a class="sub" href="#method-projection-indices">Projection::indices</a>
+    <a class="sub" href="#method-projection-select-byte-record">Projection::select_byte_record</a>
+    <a class="sub" href="#method-projection-select-flat">Projection::select_flat</a>
+    <a class="sub" href="#method-projection-select-string-record">Projection::select_string_record</a>
+    <a class="sub" href="#method-projection-selected-count">Projection::selected_count</a>
+</div>
+<div class="api-nav-group">
   <a href="#group-quotestyle">QuoteStyle</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-raggedpolicy">RaggedPolicy</a>
+</div>
+<div class="api-nav-group">
+  <a href="#group-rowcursor">RowCursor</a>
+    <a class="sub" href="#method-rowcursor-line">RowCursor::line</a>
+    <a class="sub" href="#method-rowcursor-new">RowCursor::new</a>
+    <a class="sub" href="#method-rowcursor-opt-bool">RowCursor::opt_bool</a>
+    <a class="sub" href="#method-rowcursor-opt-float">RowCursor::opt_float</a>
+    <a class="sub" href="#method-rowcursor-opt-int">RowCursor::opt_int</a>
+    <a class="sub" href="#method-rowcursor-opt-int64">RowCursor::opt_int64</a>
+    <a class="sub" href="#method-rowcursor-opt-str">RowCursor::opt_str</a>
+    <a class="sub" href="#method-rowcursor-raw-by-name">RowCursor::raw_by_name</a>
+    <a class="sub" href="#method-rowcursor-raw-field">RowCursor::raw_field</a>
+    <a class="sub" href="#method-rowcursor-req-bool">RowCursor::req_bool</a>
+    <a class="sub" href="#method-rowcursor-req-float">RowCursor::req_float</a>
+    <a class="sub" href="#method-rowcursor-req-int">RowCursor::req_int</a>
+    <a class="sub" href="#method-rowcursor-req-int64">RowCursor::req_int64</a>
+    <a class="sub" href="#method-rowcursor-req-str">RowCursor::req_str</a>
 </div>
 <div class="api-nav-group">
   <a href="#group-scalarkind">ScalarKind</a>
 </div>
 <div class="api-nav-group">
+  <a href="#group-sniffreport">SniffReport</a>
+</div>
+<div class="api-nav-group">
   <a href="#group-sourcereader">SourceReader</a>
     <a class="sub" href="#method-sourcereader-from-source">SourceReader::from_source</a>
     <a class="sub" href="#method-sourcereader-headers">SourceReader::headers</a>
+    <a class="sub" href="#method-sourcereader-iter">SourceReader::iter</a>
     <a class="sub" href="#method-sourcereader-next-byte-record">SourceReader::next_byte_record</a>
     <a class="sub" href="#method-sourcereader-next-record">SourceReader::next_record</a>
+    <a class="sub" href="#method-sourcereader-read-flat">SourceReader::read_flat</a>
 </div>
 <div class="api-nav-group">
   <a href="#group-streamreader">StreamReader</a>
@@ -178,10 +277,12 @@
 </div>
 <div class="api-nav-group">
   <a href="#group-stringrecord">StringRecord</a>
+    <a class="sub" href="#method-stringrecord-at">StringRecord::at</a>
     <a class="sub" href="#method-stringrecord-fields">StringRecord::fields</a>
     <a class="sub" href="#method-stringrecord-get">StringRecord::get</a>
     <a class="sub" href="#method-stringrecord-get-by-name">StringRecord::get_by_name</a>
     <a class="sub" href="#method-stringrecord-is-empty">StringRecord::is_empty</a>
+    <a class="sub" href="#method-stringrecord-iter">StringRecord::iter</a>
     <a class="sub" href="#method-stringrecord-length">StringRecord::length</a>
     <a class="sub" href="#method-stringrecord-line">StringRecord::line</a>
     <a class="sub" href="#method-stringrecord-of">StringRecord::of</a>
@@ -192,7 +293,9 @@
 </div>
 <div class="api-nav-group">
   <a href="#group-writer">Writer</a>
+    <a class="sub" href="#method-writer-flush-to">Writer::flush_to</a>
     <a class="sub" href="#method-writer-new">Writer::new</a>
+    <a class="sub" href="#method-writer-take-chunk">Writer::take_chunk</a>
     <a class="sub" href="#method-writer-to-bytes">Writer::to_bytes</a>
     <a class="sub" href="#method-writer-to-string">Writer::to_string</a>
     <a class="sub" href="#method-writer-write-bytes-fields">Writer::write_bytes_fields</a>
@@ -200,39 +303,124 @@
 </div>
 <div class="api-nav-group">
   <a href="#group-other">Other declarations</a>
+  <a class="sub" href="#impl-impl-show-for-badrow">impl Show for BadRow</a>
   <a class="sub" href="#impl-impl-show-for-byterecord">impl Show for ByteRecord</a>
+  <a class="sub" href="#impl-impl-show-for-flatrecord">impl Show for FlatRecord</a>
   <a class="sub" href="#impl-impl-show-for-quotestyle">impl Show for QuoteStyle</a>
   <a class="sub" href="#impl-impl-show-for-scalarkind">impl Show for ScalarKind</a>
+  <a class="sub" href="#impl-impl-show-for-sniffreport">impl Show for SniffReport</a>
   <a class="sub" href="#impl-impl-show-for-stringrecord">impl Show for StringRecord</a>
   <a class="sub" href="#impl-impl-show-for-terminator">impl Show for Terminator</a>
+  <a class="sub" href="#type-bytesink">ByteSink</a>
+  <a class="sub" href="#type-rowcodec">RowCodec</a>
 </div>
           </aside>
           <div class="api-body">
             <section class="api-group" id="group-functions">
   <div class="api-group-head"><h2>Functions</h2><span class="api-kind">package</span></div>
+<article class="api-item" id="fn-cell-to-json">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>cell_to_json</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn cell_to_json(String, ScalarKind, null_values? : ArrayView[String]) -&gt; @json.Json</pre>
+  <p class="api-doc">Convert a single CSV cell string into a typed <code>Json</code> scalar according to <code>kind</code>.</p>
+</article>
+<article class="api-item" id="fn-decode-rows">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>decode_rows</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn[T : @json.FromJson] decode_rows(StringView, schema? : ArrayView[(String, ScalarKind)], dialect? : Dialect, null_values? : ArrayView[String]) -&gt; Array[T] raise Refused</pre>
+  <p class="api-doc">Decode CSV/TSV rows into <code>Array[T]</code> via typed JSON row objects and <code>FromJson</code>.</p>
+</article>
+<article class="api-item" id="fn-decode-rows-with">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>decode_rows_with</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn[T : RowCodec] decode_rows_with(StringView, dialect? : Dialect, null_values? : ArrayView[String]) -&gt; Array[T] raise Refused</pre>
+  <p class="api-doc">Decode CSV/TSV rows into <code>Array[T]</code> using <code>T</code>'s <code>RowCodec</code> implementation.</p>
+</article>
+<article class="api-item" id="fn-default-null-values">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>default_null_values</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn default_null_values() -&gt; Array[String]</pre>
+  <p class="api-doc">Default null sentinel tokens treated as missing values during type inference and conversion.</p>
+</article>
 <article class="api-item" id="fn-dumps">
   <div class="api-item-head">
     <span class="api-kind">function</span>
     <h3>dumps</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect) -&gt; String raise Refused</pre>
+  <pre class="api-sig" data-nocheck>pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect, sanitize_formulas? : Bool) -&gt; String raise Refused</pre>
   <p class="api-doc">Encode rows (and optional headers) into a CSV/TSV <code>String</code>.</p>
+</article>
+<article class="api-item" id="fn-encode-rows">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>encode_rows</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn[T : @json.ToJson] encode_rows(ArrayView[String], ArrayView[T], dialect? : Dialect, sanitize_formulas? : Bool) -&gt; String raise Refused</pre>
+  <p class="api-doc">Encode <code>rows</code> into CSV/TSV text via <code>ToJson</code> objects and <code>headers</code>.</p>
+</article>
+<article class="api-item" id="fn-encode-rows-with">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>encode_rows_with</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn[T : RowCodec] encode_rows_with(ArrayView[String], ArrayView[T], dialect? : Dialect, sanitize_formulas? : Bool) -&gt; String raise Refused</pre>
+  <p class="api-doc">Encode <code>rows</code> with <code>headers</code> into CSV/TSV text using <code>T</code>'s <code>RowCodec</code> implementation.</p>
+</article>
+<article class="api-item" id="fn-find-record-boundary">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>find_record_boundary</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn find_record_boundary(&amp;@slice.ByteSource, Int64, dialect? : Dialect, scan_limit? : Int32) -&gt; Int64 raise Refused</pre>
+  <p class="api-doc">Find the byte offset of a quote-safe record boundary at or after <code>offset</code> within <code>source</code>, enabling parallel multi-core chunk scanning. Scans at most <code>scan_limit</code> bytes from <code>offset</code>. Returns <code>source.length()</code> if EOF is reached before the next newline outside quotes.</p>
+</article>
+<article class="api-item" id="fn-from-json-rows">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>from_json_rows</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn from_json_rows(ArrayView[@json.Json], headers? : ArrayView[String], dialect? : Dialect, sanitize_formulas? : Bool) -&gt; String raise Refused</pre>
+  <p class="api-doc">Convert an array of <code>Json</code> row objects into CSV/TSV text, preserving <code>headers</code> column order.</p>
 </article>
 <article class="api-item" id="fn-infer-column">
   <div class="api-item-head">
     <span class="api-kind">function</span>
     <h3>infer_column</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub fn infer_column(ArrayView[String]) -&gt; ScalarKind</pre>
-  <p class="api-doc">Infer the narrowest <code>ScalarKind</code> covering every non-empty value in <code>values</code> (<code>Empty &lt; Bool</code>, <code>Empty &lt; Int &lt; Float &lt; Str</code>).</p>
+  <pre class="api-sig" data-nocheck>pub fn infer_column(ArrayView[String], null_values? : ArrayView[String]) -&gt; ScalarKind</pre>
+  <p class="api-doc">Infer the narrowest <code>ScalarKind</code> covering every non-null value in <code>values</code> (<code>Empty &lt; Bool</code>, <code>Empty &lt; Int &lt; Int64 &lt; Float64</code>, <code>Int &lt; Float &lt; Float64</code>, <code>Empty &lt; IsoDate &lt; IsoTimestamp &lt; Str</code>).</p>
 </article>
 <article class="api-item" id="fn-infer-schema">
   <div class="api-item-head">
     <span class="api-kind">function</span>
     <h3>infer_schema</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub fn infer_schema(StringRecord, ArrayView[StringRecord]) -&gt; Array[(String, ScalarKind)]</pre>
+  <pre class="api-sig" data-nocheck>pub fn infer_schema(StringRecord, ArrayView[StringRecord], null_values? : ArrayView[String]) -&gt; Array[(String, ScalarKind)]</pre>
   <p class="api-doc">Infer <code>(column_name, ScalarKind)</code> pairs across <code>rows</code> aligned to <code>headers</code>.</p>
+</article>
+<article class="api-item" id="fn-is-null-token">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>is_null_token</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn is_null_token(StringView, ArrayView[String]) -&gt; Bool</pre>
+  <p class="api-doc">Return <code>true</code> when <code>value</code> matches any sentinel in <code>null_values</code> after ASCII trimming.</p>
+</article>
+<article class="api-item" id="fn-json-to-cell">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>json_to_cell</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn json_to_cell(@json.Json) -&gt; String</pre>
+  <p class="api-doc">Format a <code>Json</code> scalar value back into its CSV cell string representation.</p>
 </article>
 <article class="api-item" id="fn-loads-maps">
   <div class="api-item-head">
@@ -250,6 +438,30 @@
   <pre class="api-sig" data-nocheck>pub fn parse_bytes(BytesView, dialect? : Dialect) -&gt; (ByteRecord?, Array[ByteRecord]) raise Refused</pre>
   <p class="api-doc">Parse all records from an in-memory byte slice, returning <code>(headers, rows)</code>.</p>
 </article>
+<article class="api-item" id="fn-parse-bytes-policy">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>parse_bytes_policy</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn parse_bytes_policy(BytesView, dialect? : Dialect, policy? : ParsePolicy) -&gt; (ByteRecord?, Array[ByteRecord]) raise Refused</pre>
+  <p class="api-doc">Parse CSV/TSV bytes applying <code>policy</code> preamble skipping, ragged width normalization, and bad-row skipping or quarantine collection.</p>
+</article>
+<article class="api-item" id="fn-parse-policy">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>parse_policy</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn parse_policy(StringView, dialect? : Dialect, policy? : ParsePolicy) -&gt; (StringRecord?, Array[StringRecord]) raise Refused</pre>
+  <p class="api-doc">Parse CSV/TSV text applying <code>policy</code> preamble skipping, ragged row handling, and bad-row isolation.</p>
+</article>
+<article class="api-item" id="fn-parse-projected-bytes">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>parse_projected_bytes</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn parse_projected_bytes(BytesView, Projection, dialect? : Dialect) -&gt; Array[ByteRecord] raise Refused</pre>
+  <p class="api-doc">Parse CSV/TSV bytes while projecting only columns selected by <code>projection</code>. Unselected columns are skipped directly at the byte-scan level without copying or UTF-8 validation, so malformed UTF-8 in unselected columns does not fail decoding.</p>
+</article>
 <article class="api-item" id="fn-parse-string">
   <div class="api-item-head">
     <span class="api-kind">function</span>
@@ -257,6 +469,22 @@
   </div>
   <pre class="api-sig" data-nocheck>pub fn parse_string(StringView, dialect? : Dialect) -&gt; (StringRecord?, Array[StringRecord]) raise Refused</pre>
   <p class="api-doc">Parse and UTF-8 decode all records from <code>text</code>, returning <code>(headers, rows)</code>.</p>
+</article>
+<article class="api-item" id="fn-sniff">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>sniff</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn sniff(BytesView, candidates? : ArrayView[Byte]) -&gt; SniffReport</pre>
+  <p class="api-doc">Automatically infer CSV/TSV delimiter, quote byte, header presence, UTF-8 BOM, and leading preamble line count using pattern consistency and column-type scoring.</p>
+</article>
+<article class="api-item" id="fn-to-json-rows">
+  <div class="api-item-head">
+    <span class="api-kind">function</span>
+    <h3>to_json_rows</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn to_json_rows(StringView, schema? : ArrayView[(String, ScalarKind)], dialect? : Dialect, null_values? : ArrayView[String]) -&gt; Array[@json.Json] raise Refused</pre>
+  <p class="api-doc">Convert CSV/TSV text with headers into typed <code>Json</code> row objects. When <code>schema</code> is omitted, column scalar kinds are inferred from the rows using <code>infer_schema</code> and <code>null_values</code>.</p>
 </article>
 </section>
 <section class="api-group" id="group-errors">
@@ -292,6 +520,21 @@
   <pre class="api-sig" data-nocheck>pub impl Show for Refused</pre>
 </article>
 </section>
+<section class="api-group" id="group-badrow">
+  <div class="api-group-head"><h2>BadRow</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-badrow">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>BadRow</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) struct BadRow {
+  line : Int32
+  raw : String
+  reason : String
+}</pre>
+  <p class="api-doc">Metadata captured for a malformed row routed to <code>OnBadRow::Quarantine</code>.</p>
+</article>
+</section>
 <section class="api-group" id="group-byterecord">
   <div class="api-group-head"><h2>ByteRecord</h2><span class="api-kind">struct</span></div>
 <article class="api-item" id="type-byterecord">
@@ -301,6 +544,14 @@
   </div>
   <pre class="api-sig" data-nocheck>type ByteRecord</pre>
   <p class="api-doc">Packed binary CSV record storing all fields in one contiguous <code>Bytes</code> buffer. Field <code>i</code> occupies slice <code>[prev_end, ends[i])</code> without allocating separate <code>Bytes</code> per cell.</p>
+</article>
+<article class="api-item" id="method-byterecord-at">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::at</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::at(Self, Int32) -&gt; BytesView</pre>
+  <p class="api-doc">Return a zero-copy view of field <code>index</code>, aborting if out of range.</p>
 </article>
 <article class="api-item" id="method-byterecord-empty">
   <div class="api-item-head">
@@ -333,6 +584,14 @@
   </div>
   <pre class="api-sig" data-nocheck>pub fn ByteRecord::is_empty(Self) -&gt; Bool</pre>
   <p class="api-doc">Whether the record contains zero fields.</p>
+</article>
+<article class="api-item" id="method-byterecord-iter">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ByteRecord::iter</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ByteRecord::iter(Self) -&gt; Iter[BytesView]</pre>
+  <p class="api-doc">Iterate over all fields as zero-copy <code>BytesView</code> slices.</p>
 </article>
 <article class="api-item" id="method-byterecord-length">
   <div class="api-item-head">
@@ -388,6 +647,8 @@
   max_field_bytes : Int32
   max_record_bytes : Int32
   max_fields : Int32
+  bom : Bool
+  skip_blank_lines : Bool
 }</pre>
   <p class="api-doc">Delimiter, quoting, escaping, header, and real-time memory guard settings.</p>
 </article>
@@ -412,8 +673,16 @@
     <span class="api-kind">method</span>
     <h3>Dialect::merge</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub fn Dialect::merge(Self, DialectPatch, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self]) -&gt; Self raise Refused</pre>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::merge(Self, DialectPatch, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</pre>
   <p class="api-doc">Overlay <code>patch</code> fields onto <code>self</code> according to <code>@moonknob</code> precedence rules.</p>
+</article>
+<article class="api-item" id="method-dialect-resolve">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Dialect::resolve</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Dialect::resolve(Self, config? : DialectPatch, delimiter? : Byte, quote? : Byte, escape? : Byte?, double_quote? : Bool, comment? : Byte?, trim_whitespace? : Bool, flexible_arity? : Bool, has_header? : Bool, quote_style? : QuoteStyle, terminator? : Terminator, max_field_bytes? : Int32, max_record_bytes? : Int32, max_fields? : Int32, bom? : Bool, skip_blank_lines? : Bool, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Resolve a <code>Dialect</code> from <code>Preset &lt; config &lt; flat overrides</code> via <code>@moonknob</code> without building a <code>DialectPatch</code>.</p>
 </article>
 <article class="api-item" id="method-dialect-tsv">
   <div class="api-item-head">
@@ -461,6 +730,8 @@
   max_field_bytes : Int32?
   max_record_bytes : Int32?
   max_fields : Int32?
+  bom : Bool?
+  skip_blank_lines : Bool?
 }</pre>
   <p class="api-doc">Optional dialect overrides merged onto a base <code>Dialect</code> via <code>@moonknob</code>.</p>
 </article>
@@ -471,6 +742,378 @@
   </div>
   <pre class="api-sig" data-nocheck>pub fn DialectPatch::empty() -&gt; Self</pre>
   <p class="api-doc">Empty <code>DialectPatch</code> overriding nothing.</p>
+</article>
+</section>
+<section class="api-group" id="group-flatrecord">
+  <div class="api-group-head"><h2>FlatRecord</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-flatrecord">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>FlatRecord</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>type FlatRecord</pre>
+  <p class="api-doc">Reusable flat record cursor backed by one contiguous byte array and compact field end-offset array for zero per-row buffer reallocation across large scans.</p>
+</article>
+<article class="api-item" id="method-flatrecord-at">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::at</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::at(Self, Int32) -&gt; BytesView</pre>
+  <p class="api-doc">Return field <code>index</code> as a <code>BytesView</code>, aborting if out of range.</p>
+</article>
+<article class="api-item" id="method-flatrecord-byte-length">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::byte_length</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::byte_length(Self) -&gt; Int32</pre>
+  <p class="api-doc">Total payload bytes currently stored across all fields.</p>
+</article>
+<article class="api-item" id="method-flatrecord-capacity">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::capacity</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::capacity(Self) -&gt; Int32</pre>
+  <p class="api-doc">Current backing byte buffer capacity.</p>
+</article>
+<article class="api-item" id="method-flatrecord-clear">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::clear</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::clear(Self) -&gt; Unit</pre>
+  <p class="api-doc">Reset length and field offsets while keeping allocated backing storage intact.</p>
+</article>
+<article class="api-item" id="method-flatrecord-field-eq">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::field_eq</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::field_eq(Self, Int32, BytesView) -&gt; Bool</pre>
+  <p class="api-doc">Compare field <code>index</code> directly against <code>target</code> bytes with zero heap allocation.</p>
+</article>
+<article class="api-item" id="method-flatrecord-field-range">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::field_range</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::field_range(Self, Int32) -&gt; (Int32, Int32)?</pre>
+  <p class="api-doc">Return the <code>(start, end)</code> byte range of field <code>index</code>, or <code>None</code> if out of range.</p>
+</article>
+<article class="api-item" id="method-flatrecord-finish-field">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::finish_field</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::finish_field(Self) -&gt; Unit</pre>
+  <p class="api-doc">Seal the current field by recording the current byte write cursor as its end offset.</p>
+</article>
+<article class="api-item" id="method-flatrecord-get">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::get</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::get(Self, Int32) -&gt; BytesView?</pre>
+  <p class="api-doc">Return a <code>BytesView</code> of field <code>index</code>, or <code>None</code> if out of range.</p>
+</article>
+<article class="api-item" id="method-flatrecord-get-bytes">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::get_bytes</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::get_bytes(Self, Int32) -&gt; Bytes?</pre>
+  <p class="api-doc">Copy field <code>index</code> into an owned <code>Bytes</code>, or <code>None</code> if out of range.</p>
+</article>
+<article class="api-item" id="method-flatrecord-get-string">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::get_string</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::get_string(Self, Int32) -&gt; String? raise Refused</pre>
+  <p class="api-doc">Decode field <code>index</code> as strict UTF-8, or <code>None</code> if out of range.</p>
+</article>
+<article class="api-item" id="method-flatrecord-grow-count">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::grow_count</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::grow_count(Self) -&gt; Int32</pre>
+  <p class="api-doc">Number of times the backing byte buffer had to grow since construction.</p>
+</article>
+<article class="api-item" id="method-flatrecord-is-empty">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::is_empty</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::is_empty(Self) -&gt; Bool</pre>
+  <p class="api-doc">Whether the cursor currently holds zero fields.</p>
+</article>
+<article class="api-item" id="method-flatrecord-iter">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::iter</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::iter(Self) -&gt; Iter[BytesView]</pre>
+  <p class="api-doc">Iterate over all fields in this cursor.</p>
+</article>
+<article class="api-item" id="method-flatrecord-length">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::length</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::length(Self) -&gt; Int32</pre>
+  <p class="api-doc">Number of fields currently stored in this cursor.</p>
+</article>
+<article class="api-item" id="method-flatrecord-line">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::line</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::line(Self) -&gt; Int32</pre>
+  <p class="api-doc">1-based starting line number of the current record.</p>
+</article>
+<article class="api-item" id="method-flatrecord-load-byte-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::load_byte_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::load_byte_record(Self, ByteRecord) -&gt; Unit</pre>
+  <p class="api-doc">Populate <code>self</code> in place from a <code>ByteRecord</code> while reusing backing capacity.</p>
+</article>
+<article class="api-item" id="method-flatrecord-new">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::new</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::new(capacity? : Int32, fields? : Int32) -&gt; Self</pre>
+  <p class="api-doc">Allocate a reusable <code>FlatRecord</code> with pre-sized byte and field capacities.</p>
+</article>
+<article class="api-item" id="method-flatrecord-offsets-view">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::offsets_view</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::offsets_view(Self) -&gt; ArrayView[Int32]</pre>
+  <p class="api-doc">View of the monotonically non-decreasing field end offsets.</p>
+</article>
+<article class="api-item" id="method-flatrecord-push-byte">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::push_byte</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::push_byte(Self, Byte) -&gt; Unit</pre>
+  <p class="api-doc">Append a single byte into the current field without reallocating when capacity suffices.</p>
+</article>
+<article class="api-item" id="method-flatrecord-push-bytes">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::push_bytes</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::push_bytes(Self, BytesView) -&gt; Unit</pre>
+  <p class="api-doc">Append a byte slice into the current field.</p>
+</article>
+<article class="api-item" id="method-flatrecord-set-line">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::set_line</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::set_line(Self, Int32) -&gt; Unit</pre>
+  <p class="api-doc">Set the 1-based starting line number for the current record.</p>
+</article>
+<article class="api-item" id="method-flatrecord-to-byte-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::to_byte_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::to_byte_record(Self) -&gt; ByteRecord</pre>
+  <p class="api-doc">Materialize the current contents into an immutable <code>ByteRecord</code>.</p>
+</article>
+<article class="api-item" id="method-flatrecord-to-string-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>FlatRecord::to_string_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn FlatRecord::to_string_record(Self) -&gt; StringRecord raise Refused</pre>
+  <p class="api-doc">Decode all fields of the current record as strict UTF-8 into a <code>StringRecord</code>.</p>
+</article>
+</section>
+<section class="api-group" id="group-headermap">
+  <div class="api-group-head"><h2>HeaderMap</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-headermap">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>HeaderMap</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>type HeaderMap</pre>
+  <p class="api-doc">Pre-bound column-name-to-index lookup table built from a CSV header record.</p>
+</article>
+<article class="api-item" id="method-headermap-contains">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>HeaderMap::contains</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn HeaderMap::contains(Self, StringView) -&gt; Bool</pre>
+  <p class="api-doc">Whether <code>name</code> exists in the header map.</p>
+</article>
+<article class="api-item" id="method-headermap-from-headers">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>HeaderMap::from_headers</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn HeaderMap::from_headers(StringRecord) -&gt; Self</pre>
+  <p class="api-doc">Build a <code>HeaderMap</code> from a parsed <code>StringRecord</code>.</p>
+</article>
+<article class="api-item" id="method-headermap-index-of">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>HeaderMap::index_of</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn HeaderMap::index_of(Self, StringView) -&gt; Int32?</pre>
+  <p class="api-doc">Look up the 0-based column index of <code>name</code>, or <code>None</code> if absent.</p>
+</article>
+<article class="api-item" id="method-headermap-length">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>HeaderMap::length</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn HeaderMap::length(Self) -&gt; Int32</pre>
+  <p class="api-doc">Number of columns indexed by this header map.</p>
+</article>
+<article class="api-item" id="method-headermap-names">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>HeaderMap::names</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn HeaderMap::names(Self) -&gt; ArrayView[String]</pre>
+  <p class="api-doc">View of all header column names in original positional order.</p>
+</article>
+</section>
+<section class="api-group" id="group-onbadrow">
+  <div class="api-group-head"><h2>OnBadRow</h2><span class="api-kind">enum</span></div>
+<article class="api-item" id="type-onbadrow">
+  <div class="api-item-head">
+    <span class="api-kind">enum</span>
+    <h3>OnBadRow</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) enum OnBadRow {
+  Fail
+  Skip
+  Quarantine(Array[BadRow])
+}</pre>
+  <p class="api-doc">Error recovery action when a row fails parsing, UTF-8 decoding, or arity checks.</p>
+  <ul class="api-variants">
+    <li><b>Fail</b></li>
+    <li><b>Skip</b></li>
+    <li><b>Quarantine</b>(Array[BadRow])</li>
+  </ul>
+</article>
+</section>
+<section class="api-group" id="group-parsepolicy">
+  <div class="api-group-head"><h2>ParsePolicy</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-parsepolicy">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>ParsePolicy</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) struct ParsePolicy {
+  skip_rows : Int32
+  ragged : RaggedPolicy
+  on_bad_row : OnBadRow
+}</pre>
+  <p class="api-doc">Governance policy controlling preamble skipping, ragged row handling, and bad-row isolation.</p>
+</article>
+<article class="api-item" id="method-parsepolicy-permissive">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ParsePolicy::permissive</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ParsePolicy::permissive(skip_rows? : Int32, ragged? : RaggedPolicy, on_bad_row? : OnBadRow) -&gt; Self</pre>
+  <p class="api-doc">Permissive ingestion policy normalizing ragged rows and optionally skipping or quarantining bad rows.</p>
+</article>
+<article class="api-item" id="method-parsepolicy-strict">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>ParsePolicy::strict</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn ParsePolicy::strict(skip_rows? : Int32) -&gt; Self</pre>
+  <p class="api-doc">Strict RFC 4180 policy failing on the first malformed or ragged row.</p>
+</article>
+</section>
+<section class="api-group" id="group-projection">
+  <div class="api-group-head"><h2>Projection</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-projection">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>Projection</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>type Projection</pre>
+  <p class="api-doc">Pushdown column projection keeping only selected column indices in order.</p>
+</article>
+<article class="api-item" id="method-projection-all">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::all</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::all(Int32) -&gt; Self</pre>
+  <p class="api-doc">Build a <code>Projection</code> selecting all columns <code>[0, width)</code>.</p>
+</article>
+<article class="api-item" id="method-projection-by-indices">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::by_indices</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::by_indices(ArrayView[Int32]) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Build a <code>Projection</code> from explicit 0-based column indices.</p>
+</article>
+<article class="api-item" id="method-projection-by-names">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::by_names</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::by_names(HeaderMap, ArrayView[String]) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Build a <code>Projection</code> resolving column names against <code>headers</code>.</p>
+</article>
+<article class="api-item" id="method-projection-indices">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::indices</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::indices(Self) -&gt; ArrayView[Int32]</pre>
+  <p class="api-doc">View of the selected 0-based column indices.</p>
+</article>
+<article class="api-item" id="method-projection-select-byte-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::select_byte_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::select_byte_record(Self, ByteRecord) -&gt; ByteRecord</pre>
+  <p class="api-doc">Project a <code>ByteRecord</code> down to the selected columns without touching unselected fields.</p>
+</article>
+<article class="api-item" id="method-projection-select-flat">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::select_flat</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::select_flat(Self, FlatRecord) -&gt; ByteRecord</pre>
+  <p class="api-doc">Project a <code>FlatRecord</code> down to a <code>ByteRecord</code> containing only selected columns.</p>
+</article>
+<article class="api-item" id="method-projection-select-string-record">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::select_string_record</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::select_string_record(Self, StringRecord) -&gt; StringRecord</pre>
+  <p class="api-doc">Project a <code>StringRecord</code> down to the selected columns.</p>
+</article>
+<article class="api-item" id="method-projection-selected-count">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Projection::selected_count</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Projection::selected_count(Self) -&gt; Int32</pre>
+  <p class="api-doc">Number of columns selected by this projection.</p>
 </article>
 </section>
 <section class="api-group" id="group-quotestyle">
@@ -495,6 +1138,151 @@
   </ul>
 </article>
 </section>
+<section class="api-group" id="group-raggedpolicy">
+  <div class="api-group-head"><h2>RaggedPolicy</h2><span class="api-kind">enum</span></div>
+<article class="api-item" id="type-raggedpolicy">
+  <div class="api-item-head">
+    <span class="api-kind">enum</span>
+    <h3>RaggedPolicy</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) enum RaggedPolicy {
+  Strict
+  PadEmpty
+  Truncate
+  CollectRest
+}</pre>
+  <p class="api-doc">Strategy for records whose field count differs from the expected table width.</p>
+  <ul class="api-variants">
+    <li><b>Strict</b> — Reject mismatched widths with `ArityMismatch`.</li>
+    <li><b>PadEmpty</b> — Pad short rows with empty fields.</li>
+    <li><b>Truncate</b> — Drop extra trailing fields beyond the expected width.</li>
+    <li><b>CollectRest</b> — Join extra trailing fields with the delimiter into the last column.</li>
+  </ul>
+</article>
+</section>
+<section class="api-group" id="group-rowcursor">
+  <div class="api-group-head"><h2>RowCursor</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-rowcursor">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>RowCursor</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>type RowCursor</pre>
+  <p class="api-doc">Typed decoding cursor over a single CSV row aligned to a <code>HeaderMap</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-line">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::line</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::line(Self) -&gt; Int32</pre>
+  <p class="api-doc">1-based physical line number of the current row.</p>
+</article>
+<article class="api-item" id="method-rowcursor-new">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::new</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::new(HeaderMap, StringRecord, null_values? : ArrayView[String]) -&gt; Self</pre>
+  <p class="api-doc">Wrap a <code>StringRecord</code> with its <code>HeaderMap</code> and optional null sentinel list.</p>
+</article>
+<article class="api-item" id="method-rowcursor-opt-bool">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::opt_bool</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::opt_bool(Self, StringView) -&gt; Bool? raise Refused</pre>
+  <p class="api-doc">Read an optional boolean column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-opt-float">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::opt_float</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::opt_float(Self, StringView) -&gt; Double? raise Refused</pre>
+  <p class="api-doc">Read an optional floating-point column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-opt-int">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::opt_int</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::opt_int(Self, StringView) -&gt; Int32? raise Refused</pre>
+  <p class="api-doc">Read an optional 32-bit signed integer column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-opt-int64">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::opt_int64</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::opt_int64(Self, StringView) -&gt; Int64? raise Refused</pre>
+  <p class="api-doc">Read an optional 64-bit signed integer column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-opt-str">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::opt_str</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::opt_str(Self, StringView) -&gt; String?</pre>
+  <p class="api-doc">Read an optional string column named <code>name</code>, returning <code>None</code> for missing or null tokens.</p>
+</article>
+<article class="api-item" id="method-rowcursor-raw-by-name">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::raw_by_name</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::raw_by_name(Self, StringView) -&gt; String?</pre>
+  <p class="api-doc">Raw field string addressed by header column <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-raw-field">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::raw_field</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::raw_field(Self, Int32) -&gt; String?</pre>
+  <p class="api-doc">Raw field string at 0-based column index <code>col</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-req-bool">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::req_bool</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::req_bool(Self, StringView) -&gt; Bool raise Refused</pre>
+  <p class="api-doc">Require a boolean column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-req-float">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::req_float</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::req_float(Self, StringView) -&gt; Double raise Refused</pre>
+  <p class="api-doc">Require a floating-point column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-req-int">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::req_int</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::req_int(Self, StringView) -&gt; Int32 raise Refused</pre>
+  <p class="api-doc">Require a 32-bit signed integer column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-req-int64">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::req_int64</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::req_int64(Self, StringView) -&gt; Int64 raise Refused</pre>
+  <p class="api-doc">Require a 64-bit signed integer column named <code>name</code>.</p>
+</article>
+<article class="api-item" id="method-rowcursor-req-str">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>RowCursor::req_str</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn RowCursor::req_str(Self, StringView) -&gt; String raise Refused</pre>
+  <p class="api-doc">Require a non-null string column named <code>name</code>.</p>
+</article>
+</section>
 <section class="api-group" id="group-scalarkind">
   <div class="api-group-head"><h2>ScalarKind</h2><span class="api-kind">enum</span></div>
 <article class="api-item" id="type-scalarkind">
@@ -506,7 +1294,11 @@
   Empty
   Bool
   Int
+  Int64
   Float
+  Float64
+  IsoDate
+  IsoTimestamp
   Str
 }</pre>
   <p class="api-doc">Scalar column kind inferred across a sequence of CSV field values.</p>
@@ -514,9 +1306,28 @@
     <li><b>Empty</b></li>
     <li><b>Bool</b></li>
     <li><b>Int</b></li>
+    <li><b>Int64</b></li>
     <li><b>Float</b></li>
+    <li><b>Float64</b></li>
+    <li><b>IsoDate</b></li>
+    <li><b>IsoTimestamp</b></li>
     <li><b>Str</b></li>
   </ul>
+</article>
+</section>
+<section class="api-group" id="group-sniffreport">
+  <div class="api-group-head"><h2>SniffReport</h2><span class="api-kind">struct</span></div>
+<article class="api-item" id="type-sniffreport">
+  <div class="api-item-head">
+    <span class="api-kind">struct</span>
+    <h3>SniffReport</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(all) struct SniffReport {
+  dialect : Dialect
+  skip_rows : Int32
+  confidence : Double
+}</pre>
+  <p class="api-doc">Statistical dialect detection result returned by <code>sniff</code>.</p>
 </article>
 </section>
 <section class="api-group" id="group-sourcereader">
@@ -545,6 +1356,14 @@
   <pre class="api-sig" data-nocheck>pub fn SourceReader::headers(Self) -&gt; StringRecord? raise Refused</pre>
   <p class="api-doc">Read and decode the header record if configured, or <code>None</code> if input is empty or <code>has_header</code> is false. A later row error is deferred to the record reads.</p>
 </article>
+<article class="api-item" id="method-sourcereader-iter">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>SourceReader::iter</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn SourceReader::iter(Self) -&gt; Iter[Result[StringRecord, Refused]]</pre>
+  <p class="api-doc">Lazily iterate over all remaining records as <code>Result[StringRecord, Refused]</code>.</p>
+</article>
 <article class="api-item" id="method-sourcereader-next-byte-record">
   <div class="api-item-head">
     <span class="api-kind">method</span>
@@ -560,6 +1379,14 @@
   </div>
   <pre class="api-sig" data-nocheck>pub fn SourceReader::next_record(Self) -&gt; StringRecord? raise Refused</pre>
   <p class="api-doc">Pull and UTF-8 decode the next <code>StringRecord</code>, returning <code>None</code> at EOF.</p>
+</article>
+<article class="api-item" id="method-sourcereader-read-flat">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>SourceReader::read_flat</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn SourceReader::read_flat(Self, FlatRecord) -&gt; Bool raise Refused</pre>
+  <p class="api-doc">Populate reusable <code>out</code> cursor with the next record without reallocating <code>out</code>'s buffer. Returns <code>true</code> when a record was loaded, or <code>false</code> at EOF.</p>
 </article>
 </section>
 <section class="api-group" id="group-streamreader">
@@ -623,6 +1450,14 @@
   <pre class="api-sig" data-nocheck>type StringRecord</pre>
   <p class="api-doc">Validated UTF-8 CSV record.</p>
 </article>
+<article class="api-item" id="method-stringrecord-at">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::at</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::at(Self, Int32) -&gt; String</pre>
+  <p class="api-doc">Field string at <code>index</code>, aborting if out of range.</p>
+</article>
 <article class="api-item" id="method-stringrecord-fields">
   <div class="api-item-head">
     <span class="api-kind">method</span>
@@ -654,6 +1489,14 @@
   </div>
   <pre class="api-sig" data-nocheck>pub fn StringRecord::is_empty(Self) -&gt; Bool</pre>
   <p class="api-doc">Whether the record contains zero columns.</p>
+</article>
+<article class="api-item" id="method-stringrecord-iter">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>StringRecord::iter</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn StringRecord::iter(Self) -&gt; Iter[String]</pre>
+  <p class="api-doc">Iterate over all decoded column strings.</p>
 </article>
 <article class="api-item" id="method-stringrecord-length">
   <div class="api-item-head">
@@ -714,15 +1557,31 @@
     <h3>Writer</h3>
   </div>
   <pre class="api-sig" data-nocheck>type Writer</pre>
-  <p class="api-doc">RFC 4180 CSV/TSV formatter with configurable <code>QuoteStyle</code> and record terminators.</p>
+  <p class="api-doc">RFC 4180 CSV/TSV formatter with configurable <code>QuoteStyle</code>, record terminators, optional UTF-8 BOM emission, and OWASP formula DDE injection neutralization.</p>
+</article>
+<article class="api-item" id="method-writer-flush-to">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Writer::flush_to</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Writer::flush_to(Self, &amp;ByteSink) -&gt; Unit raise Refused</pre>
+  <p class="api-doc">Flush currently buffered bytes to <code>sink</code> and reset the internal buffer.</p>
 </article>
 <article class="api-item" id="method-writer-new">
   <div class="api-item-head">
     <span class="api-kind">method</span>
     <h3>Writer::new</h3>
   </div>
-  <pre class="api-sig" data-nocheck>pub fn Writer::new(dialect? : Dialect) -&gt; Self raise Refused</pre>
-  <p class="api-doc">Construct a <code>Writer</code> validated against <code>dialect</code>.</p>
+  <pre class="api-sig" data-nocheck>pub fn Writer::new(dialect? : Dialect, sanitize_formulas? : Bool) -&gt; Self raise Refused</pre>
+  <p class="api-doc">Construct a <code>Writer</code> validated against <code>dialect</code>. When <code>sanitize_formulas</code> is <code>true</code>, fields starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>\t</code>, or <code>\r</code> (excluding plain numeric literals for <code>-</code>/<code>+</code>) are prefixed with a leading single quote <code>'</code> to prevent spreadsheet formula injection.</p>
+</article>
+<article class="api-item" id="method-writer-take-chunk">
+  <div class="api-item-head">
+    <span class="api-kind">method</span>
+    <h3>Writer::take_chunk</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub fn Writer::take_chunk(Self) -&gt; Bytes</pre>
+  <p class="api-doc">Drain buffered output bytes as an owned chunk and reset the internal buffer.</p>
 </article>
 <article class="api-item" id="method-writer-to-bytes">
   <div class="api-item-head">
@@ -759,12 +1618,26 @@
 </section>
 <section class="api-group" id="group-other">
   <div class="api-group-head"><h2>Other declarations</h2><span class="api-kind">other declarations</span></div>
+<article class="api-item" id="impl-impl-show-for-badrow">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for BadRow</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for BadRow</pre>
+</article>
 <article class="api-item" id="impl-impl-show-for-byterecord">
   <div class="api-item-head">
     <span class="api-kind">impl</span>
     <h3>impl Show for ByteRecord</h3>
   </div>
   <pre class="api-sig" data-nocheck>pub impl Show for ByteRecord</pre>
+</article>
+<article class="api-item" id="impl-impl-show-for-flatrecord">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for FlatRecord</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for FlatRecord</pre>
 </article>
 <article class="api-item" id="impl-impl-show-for-quotestyle">
   <div class="api-item-head">
@@ -780,6 +1653,13 @@
   </div>
   <pre class="api-sig" data-nocheck>pub impl Show for ScalarKind</pre>
 </article>
+<article class="api-item" id="impl-impl-show-for-sniffreport">
+  <div class="api-item-head">
+    <span class="api-kind">impl</span>
+    <h3>impl Show for SniffReport</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub impl Show for SniffReport</pre>
+</article>
 <article class="api-item" id="impl-impl-show-for-stringrecord">
   <div class="api-item-head">
     <span class="api-kind">impl</span>
@@ -793,6 +1673,27 @@
     <h3>impl Show for Terminator</h3>
   </div>
   <pre class="api-sig" data-nocheck>pub impl Show for Terminator</pre>
+</article>
+<article class="api-item" id="type-bytesink">
+  <div class="api-item-head">
+    <span class="api-kind">trait</span>
+    <h3>ByteSink</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(open) trait ByteSink {
+  fn write_chunk(Self, BytesView) -&gt; Unit raise Refused
+}</pre>
+  <p class="api-doc">Open streaming sink receiving formatted CSV/TSV byte chunks without buffering an entire file.</p>
+</article>
+<article class="api-item" id="type-rowcodec">
+  <div class="api-item-head">
+    <span class="api-kind">trait</span>
+    <h3>RowCodec</h3>
+  </div>
+  <pre class="api-sig" data-nocheck>pub(open) trait RowCodec {
+  fn decode_row(RowCursor) -&gt; Self raise Refused
+  fn encode_row(Self) -&gt; Array[String] raise Refused
+}</pre>
+  <p class="api-doc">Open typed row codec contract allowing third-party types to decode from <code>RowCursor</code> and encode directly to string fields.</p>
 </article>
 </section>
           </div>

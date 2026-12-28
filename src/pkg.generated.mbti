@@ -3,22 +3,53 @@ package "moonbitstack/mooncsv"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitstack/moonknob",
   "moonbitstack/moonvar/slice",
 }
 
 // Values
-pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect) -> String raise Refused
+pub fn cell_to_json(String, ScalarKind, null_values? : ArrayView[String]) -> @json.Json
 
-pub fn infer_column(ArrayView[String]) -> ScalarKind
+pub fn[T : @json.FromJson] decode_rows(StringView, schema? : ArrayView[(String, ScalarKind)], dialect? : Dialect, null_values? : ArrayView[String]) -> Array[T] raise Refused
 
-pub fn infer_schema(StringRecord, ArrayView[StringRecord]) -> Array[(String, ScalarKind)]
+pub fn[T : RowCodec] decode_rows_with(StringView, dialect? : Dialect, null_values? : ArrayView[String]) -> Array[T] raise Refused
+
+pub fn default_null_values() -> Array[String]
+
+pub fn dumps(ArrayView[Array[String]], headers? : ArrayView[String], dialect? : Dialect, sanitize_formulas? : Bool) -> String raise Refused
+
+pub fn[T : @json.ToJson] encode_rows(ArrayView[String], ArrayView[T], dialect? : Dialect, sanitize_formulas? : Bool) -> String raise Refused
+
+pub fn[T : RowCodec] encode_rows_with(ArrayView[String], ArrayView[T], dialect? : Dialect, sanitize_formulas? : Bool) -> String raise Refused
+
+pub fn find_record_boundary(&@slice.ByteSource, Int64, dialect? : Dialect, scan_limit? : Int32) -> Int64 raise Refused
+
+pub fn from_json_rows(ArrayView[@json.Json], headers? : ArrayView[String], dialect? : Dialect, sanitize_formulas? : Bool) -> String raise Refused
+
+pub fn infer_column(ArrayView[String], null_values? : ArrayView[String]) -> ScalarKind
+
+pub fn infer_schema(StringRecord, ArrayView[StringRecord], null_values? : ArrayView[String]) -> Array[(String, ScalarKind)]
+
+pub fn is_null_token(StringView, ArrayView[String]) -> Bool
+
+pub fn json_to_cell(@json.Json) -> String
 
 pub fn loads_maps(StringView, dialect? : Dialect) -> Array[Map[String, String]] raise Refused
 
 pub fn parse_bytes(BytesView, dialect? : Dialect) -> (ByteRecord?, Array[ByteRecord]) raise Refused
 
+pub fn parse_bytes_policy(BytesView, dialect? : Dialect, policy? : ParsePolicy) -> (ByteRecord?, Array[ByteRecord]) raise Refused
+
+pub fn parse_policy(StringView, dialect? : Dialect, policy? : ParsePolicy) -> (StringRecord?, Array[StringRecord]) raise Refused
+
+pub fn parse_projected_bytes(BytesView, Projection, dialect? : Dialect) -> Array[ByteRecord] raise Refused
+
 pub fn parse_string(StringView, dialect? : Dialect) -> (StringRecord?, Array[StringRecord]) raise Refused
+
+pub fn sniff(BytesView, candidates? : ArrayView[Byte]) -> SniffReport
+
+pub fn to_json_rows(StringView, schema? : ArrayView[(String, ScalarKind)], dialect? : Dialect, null_values? : ArrayView[String]) -> Array[@json.Json] raise Refused
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -34,11 +65,22 @@ pub impl Show for Refused
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) struct BadRow {
+  line : Int32
+  raw : String
+  reason : String
+}
+pub impl Show for BadRow
+
+#derive(Eq, @debug.Debug)
 type ByteRecord
+#alias("_[_]")
+pub fn ByteRecord::at(Self, Int32) -> BytesView
 pub fn ByteRecord::empty(line? : Int32) -> Self
 pub fn ByteRecord::from_fields(ArrayView[BytesView], line? : Int32) -> Self
 pub fn ByteRecord::get(Self, Int32) -> BytesView?
 pub fn ByteRecord::is_empty(Self) -> Bool
+pub fn ByteRecord::iter(Self) -> Iter[BytesView]
 pub fn ByteRecord::length(Self) -> Int32
 pub fn ByteRecord::line(Self) -> Int32
 pub fn ByteRecord::to_array(Self) -> Array[Bytes]
@@ -60,10 +102,15 @@ pub(all) struct Dialect {
   max_field_bytes : Int32
   max_record_bytes : Int32
   max_fields : Int32
+  bom : Bool
+  skip_blank_lines : Bool
 }
 pub fn Dialect::csv() -> Self
 pub fn Dialect::excel() -> Self
-pub fn Dialect::merge(Self, DialectPatch, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self]) -> Self raise Refused
+#callsite(autofill(loc))
+pub fn Dialect::merge(Self, DialectPatch, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
+#callsite(autofill(loc))
+pub fn Dialect::resolve(Self, config? : DialectPatch, delimiter? : Byte, quote? : Byte, escape? : Byte?, double_quote? : Bool, comment? : Byte?, trim_whitespace? : Bool, flexible_arity? : Bool, has_header? : Bool, quote_style? : QuoteStyle, terminator? : Terminator, max_field_bytes? : Int32, max_record_bytes? : Int32, max_fields? : Int32, bom? : Bool, skip_blank_lines? : Bool, wins? : @moonknob.Wins, on_clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 pub fn Dialect::tsv() -> Self
 pub fn Dialect::unix() -> Self
 pub fn Dialect::validate(Self) -> Unit raise Refused
@@ -83,8 +130,68 @@ pub(all) struct DialectPatch {
   max_field_bytes : Int32?
   max_record_bytes : Int32?
   max_fields : Int32?
+  bom : Bool?
+  skip_blank_lines : Bool?
 }
 pub fn DialectPatch::empty() -> Self
+
+type FlatRecord
+#alias("_[_]")
+pub fn FlatRecord::at(Self, Int32) -> BytesView
+pub fn FlatRecord::byte_length(Self) -> Int32
+pub fn FlatRecord::capacity(Self) -> Int32
+pub fn FlatRecord::clear(Self) -> Unit
+pub fn FlatRecord::field_eq(Self, Int32, BytesView) -> Bool
+pub fn FlatRecord::field_range(Self, Int32) -> (Int32, Int32)?
+pub fn FlatRecord::finish_field(Self) -> Unit
+pub fn FlatRecord::get(Self, Int32) -> BytesView?
+pub fn FlatRecord::get_bytes(Self, Int32) -> Bytes?
+pub fn FlatRecord::get_string(Self, Int32) -> String? raise Refused
+pub fn FlatRecord::grow_count(Self) -> Int32
+pub fn FlatRecord::is_empty(Self) -> Bool
+pub fn FlatRecord::iter(Self) -> Iter[BytesView]
+pub fn FlatRecord::length(Self) -> Int32
+pub fn FlatRecord::line(Self) -> Int32
+pub fn FlatRecord::load_byte_record(Self, ByteRecord) -> Unit
+pub fn FlatRecord::new(capacity? : Int32, fields? : Int32) -> Self
+pub fn FlatRecord::offsets_view(Self) -> ArrayView[Int32]
+pub fn FlatRecord::push_byte(Self, Byte) -> Unit
+pub fn FlatRecord::push_bytes(Self, BytesView) -> Unit
+pub fn FlatRecord::set_line(Self, Int32) -> Unit
+pub fn FlatRecord::to_byte_record(Self) -> ByteRecord
+pub fn FlatRecord::to_string_record(Self) -> StringRecord raise Refused
+pub impl Show for FlatRecord
+
+type HeaderMap
+pub fn HeaderMap::contains(Self, StringView) -> Bool
+pub fn HeaderMap::from_headers(StringRecord) -> Self
+pub fn HeaderMap::index_of(Self, StringView) -> Int32?
+pub fn HeaderMap::length(Self) -> Int32
+pub fn HeaderMap::names(Self) -> ArrayView[String]
+
+pub(all) enum OnBadRow {
+  Fail
+  Skip
+  Quarantine(Array[BadRow])
+}
+
+pub(all) struct ParsePolicy {
+  skip_rows : Int32
+  ragged : RaggedPolicy
+  on_bad_row : OnBadRow
+}
+pub fn ParsePolicy::permissive(skip_rows? : Int32, ragged? : RaggedPolicy, on_bad_row? : OnBadRow) -> Self
+pub fn ParsePolicy::strict(skip_rows? : Int32) -> Self
+
+type Projection
+pub fn Projection::all(Int32) -> Self
+pub fn Projection::by_indices(ArrayView[Int32]) -> Self raise Refused
+pub fn Projection::by_names(HeaderMap, ArrayView[String]) -> Self raise Refused
+pub fn Projection::indices(Self) -> ArrayView[Int32]
+pub fn Projection::select_byte_record(Self, ByteRecord) -> ByteRecord
+pub fn Projection::select_flat(Self, FlatRecord) -> ByteRecord
+pub fn Projection::select_string_record(Self, StringRecord) -> StringRecord
+pub fn Projection::selected_count(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) enum QuoteStyle {
@@ -96,20 +203,58 @@ pub(all) enum QuoteStyle {
 pub impl Show for QuoteStyle
 
 #derive(Eq, @debug.Debug)
+pub(all) enum RaggedPolicy {
+  Strict
+  PadEmpty
+  Truncate
+  CollectRest
+}
+
+type RowCursor
+pub fn RowCursor::line(Self) -> Int32
+pub fn RowCursor::new(HeaderMap, StringRecord, null_values? : ArrayView[String]) -> Self
+pub fn RowCursor::opt_bool(Self, StringView) -> Bool? raise Refused
+pub fn RowCursor::opt_float(Self, StringView) -> Double? raise Refused
+pub fn RowCursor::opt_int(Self, StringView) -> Int32? raise Refused
+pub fn RowCursor::opt_int64(Self, StringView) -> Int64? raise Refused
+pub fn RowCursor::opt_str(Self, StringView) -> String?
+pub fn RowCursor::raw_by_name(Self, StringView) -> String?
+pub fn RowCursor::raw_field(Self, Int32) -> String?
+pub fn RowCursor::req_bool(Self, StringView) -> Bool raise Refused
+pub fn RowCursor::req_float(Self, StringView) -> Double raise Refused
+pub fn RowCursor::req_int(Self, StringView) -> Int32 raise Refused
+pub fn RowCursor::req_int64(Self, StringView) -> Int64 raise Refused
+pub fn RowCursor::req_str(Self, StringView) -> String raise Refused
+
+#derive(Eq, @debug.Debug)
 pub(all) enum ScalarKind {
   Empty
   Bool
   Int
+  Int64
   Float
+  Float64
+  IsoDate
+  IsoTimestamp
   Str
 }
 pub impl Show for ScalarKind
 
+#derive(Eq, @debug.Debug)
+pub(all) struct SniffReport {
+  dialect : Dialect
+  skip_rows : Int32
+  confidence : Double
+}
+pub impl Show for SniffReport
+
 type SourceReader
 pub fn SourceReader::from_source(&@slice.ByteSource, dialect? : Dialect, chunk_size? : Int32) -> Self raise Refused
 pub fn SourceReader::headers(Self) -> StringRecord? raise Refused
+pub fn SourceReader::iter(Self) -> Iter[Result[StringRecord, Refused]]
 pub fn SourceReader::next_byte_record(Self) -> ByteRecord? raise Refused
 pub fn SourceReader::next_record(Self) -> StringRecord? raise Refused
+pub fn SourceReader::read_flat(Self, FlatRecord) -> Bool raise Refused
 
 type StreamReader
 pub fn StreamReader::finish(Self) -> ByteRecord? raise Refused
@@ -120,10 +265,13 @@ pub fn StreamReader::push(Self, BytesView) -> Array[ByteRecord] raise Refused
 
 #derive(Eq, @debug.Debug)
 type StringRecord
+#alias("_[_]")
+pub fn StringRecord::at(Self, Int32) -> String
 pub fn StringRecord::fields(Self) -> ArrayView[String]
 pub fn StringRecord::get(Self, Int32) -> String?
 pub fn StringRecord::get_by_name(Self, headers~ : Self, StringView) -> String?
 pub fn StringRecord::is_empty(Self) -> Bool
+pub fn StringRecord::iter(Self) -> Iter[String]
 pub fn StringRecord::length(Self) -> Int32
 pub fn StringRecord::line(Self) -> Int32
 pub fn StringRecord::of(ArrayView[String], line? : Int32) -> Self
@@ -138,7 +286,9 @@ pub(all) enum Terminator {
 pub impl Show for Terminator
 
 type Writer
-pub fn Writer::new(dialect? : Dialect) -> Self raise Refused
+pub fn Writer::flush_to(Self, &ByteSink) -> Unit raise Refused
+pub fn Writer::new(dialect? : Dialect, sanitize_formulas? : Bool) -> Self raise Refused
+pub fn Writer::take_chunk(Self) -> Bytes
 pub fn Writer::to_bytes(Self) -> Bytes
 pub fn Writer::to_string(Self) -> String raise Refused
 pub fn Writer::write_bytes_fields(Self, ArrayView[BytesView]) -> Unit raise Refused
@@ -147,3 +297,11 @@ pub fn Writer::write_fields(Self, ArrayView[String]) -> Unit raise Refused
 // Type aliases
 
 // Traits
+pub(open) trait ByteSink {
+  fn write_chunk(Self, BytesView) -> Unit raise Refused
+}
+
+pub(open) trait RowCodec {
+  fn decode_row(RowCursor) -> Self raise Refused
+  fn encode_row(Self) -> Array[String] raise Refused
+}

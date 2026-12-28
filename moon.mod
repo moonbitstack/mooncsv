@@ -1,10 +1,10 @@
 name = "moonbitstack/mooncsv"
 
-version = "0.3.0"
+version = "0.4.0"
 
 import {
-  "moonbitstack/moonvar@0.5.0",
-  "moonbitstack/moonknob@0.4.0",
+  "moonbitstack/moonvar@0.6.0",
+  "moonbitstack/moonknob@0.5.0",
 }
 
 readme = "README.md"
@@ -22,7 +22,14 @@ keywords = [
   "parser",
   "codec",
   "table",
+  "tabular",
+  "delimiter",
   "dialect",
+  "sniffing",
+  "dialect-sniffing",
+  "projection",
+  "quarantine",
+  "formula-injection",
   "reader",
   "writer",
   "zero-copy",
@@ -30,6 +37,10 @@ keywords = [
   "opencsv",
   "rust-csv",
   "papaparse",
+  "clevercsv",
+  "polars",
+  "arrow-csv",
+  "duckdb",
 ]
 
 description = "Streaming RFC 4180 CSV and TSV codec with bounded memory guards for MoonBit."

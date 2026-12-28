@@ -76,6 +76,33 @@ pub fn ByteRecord::get(self : ByteRecord, index : Int32) -> BytesView? {
 }
 
 ///|
+/// Return a zero-copy view of field `index`, aborting if out of range.
+#alias("_[_]")
+pub fn ByteRecord::at(self : ByteRecord, index : Int32) -> BytesView {
+  match self.get(index) {
+    Some(v) => v
+    None => abort("ByteRecord index out of bounds: \{index}")
+  }
+}
+
+///|
+/// Iterate over all fields as zero-copy `BytesView` slices.
+pub fn ByteRecord::iter(self : ByteRecord) -> Iter[BytesView] {
+  let mut idx = 0
+  let n = self.ends.length()
+  Iter(fn() {
+    if idx >= n {
+      None
+    } else {
+      let start = if idx == 0 { 0 } else { self.ends[idx - 1] }
+      let end = self.ends[idx]
+      idx = idx + 1
+      Some(self.payload[start:end])
+    }
+  })
+}
+
+///|
 /// Materialize each field as an owned `Bytes`.
 pub fn ByteRecord::to_array(self : ByteRecord) -> Array[Bytes] {
   let out : Array[Bytes] = []
@@ -154,6 +181,22 @@ pub fn StringRecord::get(self : StringRecord, index : Int32) -> String? {
   } else {
     Some(self.cols[index])
   }
+}
+
+///|
+/// Field string at `index`, aborting if out of range.
+#alias("_[_]")
+pub fn StringRecord::at(self : StringRecord, index : Int32) -> String {
+  match self.get(index) {
+    Some(v) => v
+    None => abort("StringRecord index out of bounds: \{index}")
+  }
+}
+
+///|
+/// Iterate over all decoded column strings.
+pub fn StringRecord::iter(self : StringRecord) -> Iter[String] {
+  self.cols.iter()
 }
 
 ///|

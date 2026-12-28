@@ -29,6 +29,7 @@ struct StreamReader {
   ends : Array[Int32]
   mut field_start : Int32
   mut rec_bytes : Int32
+  mut bom_pos : Int32
 }
 
 ///|
@@ -49,6 +50,11 @@ pub fn StreamReader::new(
     ends: [],
     field_start: 0,
     rec_bytes: 0,
+    bom_pos: if dialect.bom {
+      0
+    } else {
+      3
+    },
   }
 }
 
@@ -171,6 +177,35 @@ pub fn StreamReader::push(
 }
 
 ///|
+fn StreamReader::on_sep(
+  self : StreamReader,
+  b : Byte,
+  trim : Bool,
+  out : Array[ByteRecord],
+) -> Bool raise Refused {
+  if b == self.dialect.delimiter {
+    self.close_field(trim)
+    self.start_new_field_check()
+    self.state = StartField
+    true
+  } else if b == b'\r' {
+    self.close_field(trim)
+    self.emit_record(out)
+    self.state = SkipLf
+    true
+  } else if b == b'\n' {
+    self.close_field(trim)
+    self.emit_record(out)
+    self.line_no = self.line_no + 1
+    self.col_no = 0
+    self.state = StartRecord
+    true
+  } else {
+    false
+  }
+}
+
+///|
 /// Append immediately so a pull reader can deliver complete records even
 /// if a later byte in this same read is invalid.
 fn StreamReader::push_into(
@@ -182,19 +217,38 @@ fn StreamReader::push_into(
   let mut idx = 0
   while idx < len {
     let b = chunk[idx]
+    if self.bom_pos < 3 {
+      let want = if self.bom_pos == 0 {
+        b'\xef'
+      } else if self.bom_pos == 1 {
+        b'\xbb'
+      } else {
+        b'\xbf'
+      }
+      if b == want {
+        self.bom_pos = self.bom_pos + 1
+        idx = idx + 1
+        continue
+      } else if self.bom_pos > 0 {
+        // Replay partially matched BOM prefix as ordinary input.
+        let p = self.bom_pos
+        self.bom_pos = 3
+        let prefix = if p == 1 { b"\xef"[:] } else { b"\xef\xbb"[:] }
+        self.push_into(prefix, out)
+      } else {
+        self.bom_pos = 3
+      }
+    }
     let mut reprocess = false
     match self.state {
-      SkipLf =>
-        if b == b'\n' {
-          self.line_no = self.line_no + 1
-          self.col_no = 1
-          self.state = StartRecord
-        } else {
-          self.line_no = self.line_no + 1
-          self.col_no = 1
-          self.state = StartRecord
+      SkipLf => {
+        self.line_no = self.line_no + 1
+        self.col_no = 1
+        self.state = StartRecord
+        if b != b'\n' {
           reprocess = true
         }
+      }
       InComment =>
         if b == b'\r' {
           self.state = SkipLf
@@ -205,11 +259,18 @@ fn StreamReader::push_into(
         }
       StartRecord => {
         self.record_start_line = self.line_no
-        if b == b'\r' {
-          self.state = SkipLf
-        } else if b == b'\n' {
-          self.line_no = self.line_no + 1
-          self.col_no = 1
+        if b == b'\r' || b == b'\n' {
+          if !self.dialect.skip_blank_lines {
+            self.start_new_field_check()
+            self.close_field(false)
+            self.emit_record(out)
+          }
+          if b == b'\r' {
+            self.state = SkipLf
+          } else {
+            self.line_no = self.line_no + 1
+            self.col_no = 1
+          }
         } else {
           match self.dialect.comment {
             Some(c) if b == c => self.state = InComment
@@ -228,21 +289,7 @@ fn StreamReader::push_into(
           ()
         } else if b == self.dialect.quote {
           self.state = InQuoted
-        } else if b == self.dialect.delimiter {
-          self.close_field(false)
-          self.start_new_field_check()
-          self.state = StartField
-        } else if b == b'\r' {
-          self.close_field(false)
-          self.emit_record(out)
-          self.state = SkipLf
-        } else if b == b'\n' {
-          self.close_field(false)
-          self.emit_record(out)
-          self.line_no = self.line_no + 1
-          self.col_no = 0
-          self.state = StartRecord
-        } else {
+        } else if !self.on_sep(b, false, out) {
           match self.dialect.escape {
             Some(esc) if b == esc => self.state = InEscape(false)
             _ => {
@@ -257,21 +304,7 @@ fn StreamReader::push_into(
           _ =>
             if b == self.dialect.quote {
               raise BareQuote(line=self.line_no, col=self.col_no)
-            } else if b == self.dialect.delimiter {
-              self.close_field(self.dialect.trim_whitespace)
-              self.start_new_field_check()
-              self.state = StartField
-            } else if b == b'\r' {
-              self.close_field(self.dialect.trim_whitespace)
-              self.emit_record(out)
-              self.state = SkipLf
-            } else if b == b'\n' {
-              self.close_field(self.dialect.trim_whitespace)
-              self.emit_record(out)
-              self.line_no = self.line_no + 1
-              self.col_no = 0
-              self.state = StartRecord
-            } else {
+            } else if !self.on_sep(b, self.dialect.trim_whitespace, out) {
               self.push_byte_bounded(b)
             }
         }
@@ -304,40 +337,16 @@ fn StreamReader::push_into(
         if b == self.dialect.quote {
           self.push_byte_bounded(b)
           self.state = InQuoted
-        } else if b == self.dialect.delimiter {
-          self.close_field(false)
-          self.start_new_field_check()
-          self.state = StartField
-        } else if b == b'\r' {
-          self.close_field(false)
-          self.emit_record(out)
-          self.state = SkipLf
-        } else if b == b'\n' {
-          self.close_field(false)
-          self.emit_record(out)
-          self.line_no = self.line_no + 1
-          self.col_no = 0
-          self.state = StartRecord
+        } else if self.on_sep(b, false, out) {
+          ()
         } else if self.dialect.trim_whitespace && is_ws(b) {
           self.state = AfterClosingQuote
         } else {
           raise BareQuote(line=self.line_no, col=self.col_no)
         }
       AfterClosingQuote =>
-        if b == self.dialect.delimiter {
-          self.close_field(false)
-          self.start_new_field_check()
-          self.state = StartField
-        } else if b == b'\r' {
-          self.close_field(false)
-          self.emit_record(out)
-          self.state = SkipLf
-        } else if b == b'\n' {
-          self.close_field(false)
-          self.emit_record(out)
-          self.line_no = self.line_no + 1
-          self.col_no = 0
-          self.state = StartRecord
+        if self.on_sep(b, false, out) {
+          ()
         } else if self.dialect.trim_whitespace && is_ws(b) {
           ()
         } else {
@@ -369,19 +378,13 @@ pub fn StreamReader::finish(self : StreamReader) -> ByteRecord? raise Refused {
       self.state = StartRecord
       None
     }
-    StartField | AfterQuote | AfterClosingQuote => {
-      self.close_field(false)
-      let out : Array[ByteRecord] = []
-      self.emit_record(out)
-      self.state = StartRecord
-      if out.length() > 0 {
-        Some(out[0])
+    StartField | AfterQuote | AfterClosingQuote | InUnquoted => {
+      let trim = if self.state is InUnquoted {
+        self.dialect.trim_whitespace
       } else {
-        None
+        false
       }
-    }
-    InUnquoted => {
-      self.close_field(self.dialect.trim_whitespace)
+      self.close_field(trim)
       let out : Array[ByteRecord] = []
       self.emit_record(out)
       self.state = StartRecord

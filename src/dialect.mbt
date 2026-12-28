@@ -87,6 +87,8 @@ pub(all) struct Dialect {
   max_field_bytes : Int32
   max_record_bytes : Int32
   max_fields : Int32
+  bom : Bool
+  skip_blank_lines : Bool
 }
 
 ///|
@@ -106,6 +108,8 @@ pub(all) struct DialectPatch {
   max_field_bytes : Int32?
   max_record_bytes : Int32?
   max_fields : Int32?
+  bom : Bool?
+  skip_blank_lines : Bool?
 }
 
 ///|
@@ -125,6 +129,8 @@ pub fn DialectPatch::empty() -> DialectPatch {
     max_field_bytes: None,
     max_record_bytes: None,
     max_fields: None,
+    bom: None,
+    skip_blank_lines: None,
   }
 }
 
@@ -145,6 +151,8 @@ pub fn Dialect::csv() -> Dialect {
     max_field_bytes: 16 * 1024 * 1024,
     max_record_bytes: 64 * 1024 * 1024,
     max_fields: 65536,
+    bom: false,
+    skip_blank_lines: true,
   }
 }
 
@@ -211,11 +219,13 @@ pub fn Dialect::validate(self : Dialect) -> Unit raise Refused {
 
 ///|
 /// Overlay `patch` fields onto `self` according to `@moonknob` precedence rules.
+#callsite(autofill(loc))
 pub fn Dialect::merge(
   self : Dialect,
   patch : DialectPatch,
   wins~ : @moonknob.Wins = Extra,
   on_clash~ : @moonknob.OnClash[Dialect] = Ignore,
+  loc~ : SourceLoc,
 ) -> Dialect raise Refused {
   let m = @moonknob.Merge::new(wins)
   let candidate : Dialect = {
@@ -248,8 +258,63 @@ pub fn Dialect::merge(
       patch.max_record_bytes,
     ),
     max_fields: m.pick("max_fields", self.max_fields, patch.max_fields),
+    bom: m.pick("bom", self.bom, patch.bom),
+    skip_blank_lines: m.pick(
+      "skip_blank_lines",
+      self.skip_blank_lines,
+      patch.skip_blank_lines,
+    ),
   }
-  let settled = m.settle(on_clash, self, candidate, "mooncsv.Dialect")
+  let settled = m.settle(on_clash, self, candidate, "mooncsv.Dialect", loc~)
   settled.validate()
   settled
+}
+
+///|
+/// Resolve a `Dialect` from `Preset < config < flat overrides` via `@moonknob` without building a `DialectPatch`.
+#callsite(autofill(loc))
+pub fn Dialect::resolve(
+  self : Dialect,
+  config? : DialectPatch,
+  delimiter? : Byte,
+  quote? : Byte,
+  escape? : Byte?,
+  double_quote? : Bool,
+  comment? : Byte?,
+  trim_whitespace? : Bool,
+  flexible_arity? : Bool,
+  has_header? : Bool,
+  quote_style? : QuoteStyle,
+  terminator? : Terminator,
+  max_field_bytes? : Int32,
+  max_record_bytes? : Int32,
+  max_fields? : Int32,
+  bom? : Bool,
+  skip_blank_lines? : Bool,
+  wins~ : @moonknob.Wins = Extra,
+  on_clash~ : @moonknob.OnClash[Dialect] = Ignore,
+  loc~ : SourceLoc,
+) -> Dialect raise Refused {
+  let mid = match config {
+    Some(p) => self.merge(p, wins~, on_clash~, loc~)
+    None => self
+  }
+  let flat : DialectPatch = {
+    delimiter,
+    quote,
+    escape,
+    double_quote,
+    comment,
+    trim_whitespace,
+    flexible_arity,
+    has_header,
+    quote_style,
+    terminator,
+    max_field_bytes,
+    max_record_bytes,
+    max_fields,
+    bom,
+    skip_blank_lines,
+  }
+  mid.merge(flat, wins~, on_clash~, loc~)
 }

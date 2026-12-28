@@ -2,17 +2,33 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// RFC 4180 CSV/TSV formatter with configurable `QuoteStyle` and record terminators.
+/// Open streaming sink receiving formatted CSV/TSV byte chunks without buffering an entire file.
+pub(open) trait ByteSink {
+  fn write_chunk(Self, BytesView) -> Unit raise Refused
+}
+
+///|
+/// RFC 4180 CSV/TSV formatter with configurable `QuoteStyle`, record terminators,
+/// optional UTF-8 BOM emission, and OWASP formula DDE injection neutralization.
 struct Writer {
   dialect : Dialect
-  buf : Buffer
+  mut buf : Buffer
+  sanitize_formulas : Bool
+  mut bom_written : Bool
 }
 
 ///|
 /// Construct a `Writer` validated against `dialect`.
-pub fn Writer::new(dialect~ : Dialect = Dialect::csv()) -> Writer raise Refused {
+///
+/// When `sanitize_formulas` is `true`, fields starting with `=`, `+`, `-`, `@`,
+/// `\t`, or `\r` (excluding plain numeric literals for `-`/`+`) are prefixed with
+/// a leading single quote `'` to prevent spreadsheet formula injection.
+pub fn Writer::new(
+  dialect~ : Dialect = Dialect::csv(),
+  sanitize_formulas~ : Bool = false,
+) -> Writer raise Refused {
   dialect.validate()
-  { dialect, buf: Buffer(capacity=256), }
+  { dialect, buf: Buffer(capacity=256), sanitize_formulas, bom_written: false, }
 }
 
 ///|
@@ -59,11 +75,43 @@ fn needs_quoting(field : BytesView, dialect : Dialect) -> Bool {
 }
 
 ///|
+fn is_formula_hazard(field : BytesView) -> Bool {
+  if field.length() == 0 {
+    return false
+  }
+  let b0 = field[0]
+  if b0 == b'=' || b0 == b'@' || b0 == b'\t' || b0 == b'\r' {
+    return true
+  }
+  if b0 == b'+' || b0 == b'-' {
+    return !is_simple_ascii_number(field)
+  }
+  false
+}
+
+///|
+fn Writer::ensure_bom(self : Writer) -> Unit {
+  if self.dialect.bom && !self.bom_written {
+    self.buf.write_bytesview(b"\xef\xbb\xbf"[:])
+    self.bom_written = true
+  }
+}
+
+///|
 fn Writer::write_field_bytes(
   self : Writer,
   field : BytesView,
 ) -> Unit raise Refused {
-  let hazardous = needs_quoting(field, self.dialect)
+  let payload : BytesView = if self.sanitize_formulas &&
+    is_formula_hazard(field) {
+    let prefixed = Buffer(capacity=field.length() + 1)
+    prefixed.write_byte(b'\'')
+    prefixed.write_bytesview(field)
+    prefixed.to_bytes()[:]
+  } else {
+    field
+  }
+  let hazardous = needs_quoting(payload, self.dialect)
   match self.dialect.quote_style {
     Never =>
       if hazardous {
@@ -71,7 +119,7 @@ fn Writer::write_field_bytes(
           "QuoteStyle::Never cannot emit field containing delimiter, quote, or newline",
         )
       } else {
-        self.buf.write_bytesview(field)
+        self.buf.write_bytesview(payload)
         return
       }
     Necessary | NonNumeric | Always => ()
@@ -79,16 +127,16 @@ fn Writer::write_field_bytes(
   let quote_it = match self.dialect.quote_style {
     Always => true
     Necessary => hazardous
-    NonNumeric => hazardous || !is_simple_ascii_number(field)
+    NonNumeric => hazardous || !is_simple_ascii_number(payload)
     Never => false
   }
   if !quote_it {
-    self.buf.write_bytesview(field)
+    self.buf.write_bytesview(payload)
     return
   }
   self.buf.write_byte(self.dialect.quote)
-  for i in 0..<field.length() {
-    let b = field[i]
+  for i in 0..<payload.length() {
+    let b = payload[i]
     if b == self.dialect.quote {
       if self.dialect.double_quote {
         self.buf.write_byte(self.dialect.quote)
@@ -126,6 +174,7 @@ pub fn Writer::write_bytes_fields(
   self : Writer,
   fields : ArrayView[BytesView],
 ) -> Unit raise Refused {
+  self.ensure_bom()
   for i, f in fields {
     if i > 0 {
       self.buf.write_byte(self.dialect.delimiter)
@@ -133,6 +182,24 @@ pub fn Writer::write_bytes_fields(
     self.write_field_bytes(f)
   }
   self.write_terminator()
+}
+
+///|
+/// Drain buffered output bytes as an owned chunk and reset the internal buffer.
+pub fn Writer::take_chunk(self : Writer) -> Bytes {
+  let out = self.buf.to_bytes()
+  self.buf = Buffer(capacity=256)
+  out
+}
+
+///|
+/// Flush currently buffered bytes to `sink` and reset the internal buffer.
+pub fn Writer::flush_to(self : Writer, sink : &ByteSink) -> Unit raise Refused {
+  if self.buf.length() == 0 {
+    return
+  }
+  let chunk = self.take_chunk()
+  sink.write_chunk(chunk[:])
 }
 
 ///|
@@ -168,8 +235,9 @@ pub fn dumps(
   rows : ArrayView[Array[String]],
   headers? : ArrayView[String],
   dialect~ : Dialect = Dialect::csv(),
+  sanitize_formulas~ : Bool = false,
 ) -> String raise Refused {
-  let w = Writer::new(dialect~)
+  let w = Writer::new(dialect~, sanitize_formulas~)
   match headers {
     Some(h) => w.write_fields(h)
     None => ()
